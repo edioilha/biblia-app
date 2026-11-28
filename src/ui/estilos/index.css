@@ -153,20 +153,23 @@ body {
 /*
  * BL-03 — folha pautada: uma linha a cada linha de texto (1lh acompanha o tamanho da
  * fonte). Em cada parágrafo, para as notas inline no meio não desalinharem as linhas.
+ * Sem `round()` ou `1lh` (navegadores antigos), a pauta não alinharia: a folha fica lisa.
  */
-:root[data-folha='PAUTADO'] .texto-biblico > p,
-.amostra-folha[data-folha='PAUTADO'] {
-  background-image: linear-gradient(transparent calc(1lh - 1px), var(--cor-pauta) 0);
-  background-size: 100% 1lh;
-}
-.amostra-folha[data-folha='PAUTADO'] {
-  line-height: 0.5rem;
-}
-/* Altura da linha em pixels inteiros: com fração, o navegador arredonda o ladrilho `1lh` de
-   um jeito e as linhas de texto de outro, e a pauta escorrega do texto em capítulos longos
-   (~7 px no Salmo 119). */
-:root[data-folha='PAUTADO'] .texto-biblico {
-  line-height: round(1.85em, 1px);
+@supports (line-height: round(1em, 1px)) and (height: 1lh) {
+  :root[data-folha='PAUTADO'] .texto-biblico > p,
+  .amostra-folha[data-folha='PAUTADO'] {
+    background-image: linear-gradient(transparent calc(1lh - 1px), var(--cor-pauta) 0);
+    background-size: 100% 1lh;
+  }
+  .amostra-folha[data-folha='PAUTADO'] {
+    line-height: 0.5rem;
+  }
+  /* Altura da linha em pixels inteiros: com fração, o navegador arredonda o ladrilho `1lh`
+     de um jeito e as linhas de texto de outro, e a pauta escorrega do texto em capítulos
+     longos (~7 px no Salmo 119). */
+  :root[data-folha='PAUTADO'] .texto-biblico {
+    line-height: round(1.85em, 1px);
+  }
 }
 
 /*
