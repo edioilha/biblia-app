@@ -16,7 +16,7 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 | BL-01 | Largura ajustável da área de leitura | RF01.6, UC12 | feito |
 | BL-02 | Tamanho e família da fonte | RF01.7, UC12 | feito |
 | BL-03 | Tipo de folha (tema da página) | RF01.6, RF01.7, UC12 | feito |
-| BL-04 | Aproveitar o espaço lateral no desktop | UC01, UC04, UC06 | ideia |
+| BL-04 | Aproveitar o espaço lateral no desktop | UC01, UC04, UC06 | planejado (painel feito; livro aberto a seguir) |
 | BL-05 | Persistência garantida do armazenamento (`navigator.storage.persist()`) | backup | feito (fase 7.9) |
 | BL-06 | Teste E2E de uso offline | RNF (PWA) | ideia |
 | BL-07 | Modo foco de leitura | UC01, UC12 | ideia |
@@ -65,6 +65,8 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 - **Avaliação (2026-11-25, com prévia):** as duas ideias foram aprovadas para seguir.
   - **Livro aberto:** duas páginas lado a lado, só em telas largas (a partir de ~1100 px, iPad deitado e desktop); nas menores, a leitura continua em uma página.
   - **Painel de anotações:** anotações, favoritos e destaques do capítulo ao lado da página em telas largas; nas menores, abrem numa gaveta por baixo.
+- **Decidido (2026-11-29):** dois PRs, o painel primeiro. O painel abre e fecha por um botão e mostra anotações, favoritos e destaques. O livro aberto vai **folhear de verdade** (cada par de páginas mostra uma parte do capítulo; setas, teclado e gesto viram a página).
+- **Painel feito:** botão **Estudos do capítulo** na barra da leitura; ao lado da página a partir de 1100 px, gaveta abaixo disso. Regras no UC01 A3 (RF01.8).
 
 ### BL-05 — Persistência garantida do armazenamento
 
