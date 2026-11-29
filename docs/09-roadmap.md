@@ -43,7 +43,7 @@ Sugestão de encaixe, ainda **não planejados** (a decisão acontece na discuss�
 
 ## Depois da v1.0
 
-Itens do [Backlog](08-backlog.md) e do escopo fora da v1.0 ([Visão §5.2](01-visao.md)), entregues um por PR, sem numeração de fase.
+Itens do [Backlog](08-backlog.md) e do escopo fora da v1.0 ([Visão §5.2](01-visao.md)), além de correções, sem numeração de fase. Um item pode ocupar mais de um PR, e um PR pode entregar mais de um item.
 
 | Item | Entrega | Status | PR | Entregue em |
 |---|---|---|---|---|
@@ -55,4 +55,4 @@ Itens do [Backlog](08-backlog.md) e do escopo fora da v1.0 ([Visão §5.2](01-vi
 | BL-04 | Painel **Estudos do capítulo** (anotações, favoritos e destaques): ao lado da página a partir de 1100 px, gaveta nas menores | ✅ | #31 | 2026-11-29 |
 | BL-04 | **Livro aberto**: opção Páginas (Uma / Duas) no Aa; duas páginas que se folheiam com setas, teclado e gesto | ✅ | #32 | 2026-11-29 |
 
-**Candidatos já registrados:** BL-07 modo foco (avaliado) · BL-17 TypeScript 7 e ESLint 10 (preparação em #27) · BL-15 importar tradução de um arquivo do usuário · e os de "Qualquer fase" acima.
+**Candidatos já registrados:** BL-07 modo foco (avaliado) · BL-08 histórico das últimas buscas · BL-09 filtro por intervalo de livros na busca · BL-17 TypeScript 7 e ESLint 10 (preparação em #27) · BL-15 importar tradução de um arquivo do usuário · e os de "Qualquer fase" acima.
