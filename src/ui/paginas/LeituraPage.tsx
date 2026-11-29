@@ -19,6 +19,7 @@ import { idBotaoVersiculo } from '../componentes/idsVersiculo';
 import { NOME_COR } from '../componentes/nomesCores';
 import { PaginaPapel } from '../componentes/PaginaPapel';
 import {
+  CONSULTA_LIVRO_COM_PAINEL,
   CONSULTA_PAINEL_LATERAL,
   ID_PAINEL_CAPITULO,
   PainelCapitulo,
@@ -27,7 +28,9 @@ import { PainelLeitura } from '../componentes/PainelLeitura';
 import { SeletorReferencia } from '../componentes/SeletorReferencia';
 import { useDependencias } from '../contexto/Dependencias';
 import { useCapitulo } from '../hooks/useCapitulo';
+import { useConfiguracaoLeitura } from '../hooks/useConfiguracaoLeitura';
 import { useConsultaMidia } from '../hooks/useConsultaMidia';
+import { useLivroAberto } from '../hooks/useLivroAberto';
 import { useEditarAnotacoes } from '../hooks/useAnotacoes';
 import { useEditarDestaques, type AcaoDestaque } from '../hooks/useDestaques';
 import { useAlternarFavorito } from '../hooks/useFavoritos';
@@ -70,7 +73,36 @@ function Leitura({
     destino ? () => void navigate(caminhoLeitura(destino)) : null;
   const irAnterior = irPara(exibido?.anterior);
   const irProximo = irPara(exibido?.proximo);
-  const toque = useNavegacaoCapitulos(irAnterior, irProximo);
+
+  // BL-04 — painel "Estudos do capítulo": ao lado da página em telas largas, gaveta nas
+  // menores. Continua aberto ao trocar de capítulo.
+  const [painelAberto, setPainelAberto] = useState(false);
+  const lateral = useConsultaMidia(CONSULTA_PAINEL_LATERAL);
+  const painelAoLado = painelAberto && lateral;
+
+  // BL-04 — livro aberto (opção "Duas" no Aa): só em telas largas e, com o painel aberto,
+  // só se ainda couberem as duas páginas; senão, uma página que rola.
+  const leitura = useConfiguracaoLeitura();
+  const cabeComPainel = useConsultaMidia(CONSULTA_LIVRO_COM_PAINEL);
+  const duasPaginas = leitura?.paginas === 'DUAS' && lateral && (!painelAberto || cabeComPainel);
+  const [refColunas, livroAberto] = useLivroAberto(
+    duasPaginas,
+    exibido?.capitulo.referencia.chave() ?? null,
+  );
+  // Folheando, as setas, ← → e o gesto viram a página; no fim (ou no começo), o capítulo.
+  const voltarPagina = duasPaginas && livroAberto.par > 0 ? livroAberto.voltar : null;
+  const avancarPagina =
+    duasPaginas && livroAberto.par < livroAberto.pares - 1 ? livroAberto.avancar : null;
+  const anterior =
+    voltarPagina ??
+    (irAnterior && duasPaginas
+      ? () => {
+          livroAberto.abrirNoFim();
+          irAnterior();
+        }
+      : irAnterior);
+  const proximo = avancarPagina ?? irProximo;
+  const toque = useNavegacaoCapitulos(anterior, proximo);
 
   const titulo = ref.doCapitulo().formatar(canon.livro(ref.livro));
   useEffect(() => {
@@ -325,10 +357,6 @@ function Leitura({
     );
   };
 
-  // BL-04 — painel "Estudos do capítulo": ao lado da página em telas largas, gaveta nas
-  // menores. Continua aberto ao trocar de capítulo.
-  const [painelAberto, setPainelAberto] = useState(false);
-  const lateral = useConsultaMidia(CONSULTA_PAINEL_LATERAL);
   const botaoPainel = useRef<HTMLButtonElement>(null);
   const fecharPainel = (devolverFoco = true) => {
     setPainelAberto(false);
@@ -339,11 +367,11 @@ function Leitura({
     if (!alvo) return;
     if (!lateral) fecharPainel(false);
     void navigate(caminhoLeitura(alvo), { replace: true });
-    document.getElementById(`v${versiculo}`)?.scrollIntoView?.({ block: 'center' });
+    const el = document.getElementById(`v${versiculo}`);
+    if (el && duasPaginas) livroAberto.revelar(el);
+    else el?.scrollIntoView?.({ block: 'center' });
     document.getElementById(idBotaoVersiculo(versiculo))?.focus({ preventScroll: true });
   };
-  const painelAoLado = painelAberto && lateral;
-
   const algumaBarra = selecionado !== null || destaqueAtivo !== null || selecao !== null;
   const sobrepoeDestaque =
     selecao !== null && !!marcacoes?.destaques.some((d) => d.intervalo.sobrepoe(selecao));
@@ -393,7 +421,7 @@ function Leitura({
         onTouchEnd={toque.onTouchEnd}
         aria-busy={carregando}
       >
-        <div className={painelAoLado ? 'px-14' : undefined}>
+        <div className={painelAoLado || duasPaginas ? 'px-14' : undefined}>
           {erro ? (
             <Mensagem titulo="Não foi possível abrir o capítulo">{erro.message}</Mensagem>
           ) : exibido ? (
@@ -408,6 +436,8 @@ function Leitura({
               onTocarDestaque={abrirDestaque}
               onEditarNota={editarNota}
               refTexto={refTexto}
+              livroAberto={duasPaginas ? livroAberto : null}
+              refColunas={refColunas}
             />
           ) : null}
 
@@ -417,18 +447,23 @@ function Leitura({
               className={`mx-auto mt-6 flex max-w-2xl justify-between gap-2 font-sans text-sm lg:pointer-events-none lg:fixed lg:inset-x-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:px-4 ${painelAoLado ? 'lg:max-w-7xl lg:pr-[calc(1rem+20rem+1.5rem)]' : 'lg:max-w-5xl'}`}
             >
               <BotaoCapitulo
-                destino={exibido.anterior}
-                onClick={irAnterior}
-                rotulo="Capítulo anterior"
+                destino={voltarPagina ? null : exibido.anterior}
+                onClick={anterior}
+                rotulo={voltarPagina ? 'Páginas anteriores' : 'Capítulo anterior'}
                 simbolo="‹"
               />
               <BotaoCapitulo
-                destino={exibido.proximo}
-                onClick={irProximo}
-                rotulo="Próximo capítulo"
+                destino={avancarPagina ? null : exibido.proximo}
+                onClick={proximo}
+                rotulo={avancarPagina ? 'Próximas páginas' : 'Próximo capítulo'}
                 simbolo="›"
               />
             </nav>
+          )}
+          {exibido && duasPaginas && (
+            <p aria-live="polite" className="text-tinta-suave mt-3 text-center font-sans text-xs">
+              {rotuloPaginas(livroAberto.par, livroAberto.paginas)}
+            </p>
           )}
         </div>
 
@@ -518,6 +553,15 @@ interface EditorAberto {
 type BarraAberta =
   | { tipo: 'versiculo'; capitulo: string; versiculo: number }
   | { tipo: 'destaque'; capitulo: string; id: DestaqueId };
+
+/** BL-04 — "Páginas 3–4 de 9", ou "Página 9 de 9" quando a última fica sozinha. */
+function rotuloPaginas(par: number, paginas: number): string {
+  const primeira = 2 * par + 1;
+  const ultima = Math.min(primeira + 1, paginas);
+  return primeira === ultima
+    ? `Página ${primeira} de ${paginas}`
+    : `Páginas ${primeira}–${ultima} de ${paginas}`;
+}
 
 /** "João 3:16" ou "João 3:16–17". */
 function rotuloDestaque(d: Destaque, nomeLivro: string): string {

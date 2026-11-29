@@ -12,6 +12,7 @@ afterEach(() => {
   delete html.dataset['largura'];
   delete html.dataset['fonte'];
   delete html.dataset['folha'];
+  delete html.dataset['paginas'];
   html.style.removeProperty('--escala-leitura');
   localStorage.clear();
 });
@@ -52,6 +53,7 @@ describe('Configurar leitura — botão "Aa" (UC12)', () => {
       largura: 'ESTREITA',
       fonte: 'CLASSICA',
       folha: 'TEXTURA',
+      paginas: 'UMA',
     });
 
     // Esc fecha e devolve o foco ao botão.
@@ -115,5 +117,22 @@ describe('Configurar leitura — botão "Aa" (UC12)', () => {
     expect(html.dataset['largura']).toBe('MEDIA');
     expect(html.dataset['fonte']).toBe('MODERNA');
     expect(html.dataset['folha']).toBe('ENVELHECIDO');
+  });
+
+  it('troca para duas páginas (livro aberto) e guarda; a largura some (BL-04)', async () => {
+    const user = userEvent.setup();
+    const { prefs } = renderizarApp({ rota: '/ler/JHN/3' });
+
+    await user.click(await screen.findByRole('button', { name: 'Aparência da leitura' }));
+    const paginas = screen.getByRole('group', { name: 'Páginas' });
+    expect(within(paginas).getByRole('radio', { name: 'Uma' })).toBeChecked();
+    expect(screen.getByRole('group', { name: 'Largura da página' })).not.toHaveClass(
+      'largo:hidden',
+    );
+    await user.click(within(paginas).getByRole('radio', { name: 'Duas' }));
+
+    await waitFor(() => expect(html.dataset['paginas']).toBe('DUAS'));
+    expect(prefs.atual?.leitura.paginas).toBe('DUAS');
+    expect(screen.getByRole('group', { name: 'Largura da página' })).toHaveClass('largo:hidden');
   });
 });

@@ -147,6 +147,7 @@ body {
 }
 
 .pagina-papel,
+.folha-livro,
 .amostra-folha {
   background-color: var(--color-papel);
   background-image: var(--fundo-folha);
@@ -178,13 +179,16 @@ body {
  * BL-02 — família da fonte da página (o título e o texto; cabeçalho, números e notas usam
  * a fonte da interface). Fora das camadas do Tailwind, vence `font-serif` do componente.
  */
-:root[data-fonte='MODERNA'] .pagina-papel {
+:root[data-fonte='MODERNA'] .pagina-papel,
+:root[data-fonte='MODERNA'] .livro-aberto {
   font-family: var(--font-moderna);
 }
-:root[data-fonte='SEM_SERIFA'] .pagina-papel {
+:root[data-fonte='SEM_SERIFA'] .pagina-papel,
+:root[data-fonte='SEM_SERIFA'] .livro-aberto {
   font-family: var(--font-sans);
 }
-:root[data-fonte='LEGIVEL'] .pagina-papel {
+:root[data-fonte='LEGIVEL'] .pagina-papel,
+:root[data-fonte='LEGIVEL'] .livro-aberto {
   font-family: var(--font-legivel);
 }
 
@@ -202,6 +206,43 @@ body {
     max-width: 56rem;
     padding-inline: 5.5rem;
   }
+}
+
+/*
+ * BL-04 — livro aberto. O texto corre em colunas de altura fixa (cada coluna é uma página)
+ * e se desloca na horizontal de par em par (useLivroAberto). O vão entre as colunas é a margem
+ * direita da folha esquerda + a dobra + a margem esquerda da direita, para cada coluna cair
+ * no miolo da sua folha.
+ */
+.livro-aberto {
+  --margem-livro: 3rem;
+  --dobra-livro: 0.75rem;
+}
+.colunas-livro {
+  height: max(20rem, calc(100dvh - 14rem));
+  overflow: hidden;
+}
+.texto-colunas {
+  height: 100%;
+  columns: 2;
+  column-gap: calc(2 * var(--margem-livro) + var(--dobra-livro));
+  column-fill: auto;
+}
+.texto-colunas .nota-inline,
+.texto-colunas li,
+.texto-colunas h1 {
+  break-inside: avoid;
+}
+/* Sombra da dobra, no lado de dentro de cada folha. */
+.folha-livro[data-lado='esquerdo'] {
+  box-shadow:
+    inset -18px 0 24px -18px rgb(0 0 0 / 0.18),
+    var(--tw-shadow, 0 0 #0000);
+}
+.folha-livro[data-lado='direito'] {
+  box-shadow:
+    inset 18px 0 24px -18px rgb(0 0 0 / 0.18),
+    var(--tw-shadow, 0 0 #0000);
 }
 
 .texto-biblico {

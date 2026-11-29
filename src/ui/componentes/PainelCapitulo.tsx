@@ -14,6 +14,9 @@ export const ID_PAINEL_CAPITULO = 'painel-capitulo';
 /** Painel ao lado da página a partir desta largura; abaixo, gaveta no pé da tela. */
 export const CONSULTA_PAINEL_LATERAL = '(width >= 68.75rem)';
 
+/** BL-04 — a partir desta largura, o livro aberto ainda cabe com o painel ao lado. */
+export const CONSULTA_LIVRO_COM_PAINEL = '(width >= 90rem)';
+
 interface Props {
   capitulo: Capitulo;
   livro: Livro;

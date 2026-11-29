@@ -63,6 +63,20 @@ export const TipoFolha = {
   ...opcoes(FOLHAS, 'Folha inválida'),
 };
 
+/**
+ * BL-04 — páginas da leitura em telas largas (a partir de 1100 px): uma página que rola
+ * (a de sempre) ou o livro aberto, duas páginas lado a lado que se folheiam.
+ */
+export type ModoPaginas = 'UMA' | 'DUAS';
+
+const MODOS_PAGINAS: readonly ModoPaginas[] = ['UMA', 'DUAS'];
+
+export const ModoPaginas = {
+  todos: MODOS_PAGINAS,
+  padrao: 'UMA' as ModoPaginas,
+  ...opcoes(MODOS_PAGINAS, 'Modo de páginas inválido'),
+};
+
 /** Níveis do tamanho da fonte da leitura (A− / A+): 1 = menor, 7 = maior. */
 export const TAMANHO_MINIMO = 1;
 export const TAMANHO_MAXIMO = 7;
@@ -71,7 +85,7 @@ export const TAMANHO_PADRAO = 3;
 /**
  * Como o leitor quer ver o texto (UC12, RF01.7): tema, tamanho da fonte num nível de 1 a 7
  * (a interface converte em tamanho), largura da página (BL-01), família da fonte (BL-02) e
- * tipo de folha (BL-03). Value object imutável.
+ * tipo de folha (BL-03) e páginas (BL-04). Value object imutável.
  */
 export class ConfiguracaoLeitura {
   private constructor(
@@ -80,6 +94,7 @@ export class ConfiguracaoLeitura {
     readonly largura: LarguraPagina,
     readonly fonte: FamiliaFonte,
     readonly folha: TipoFolha,
+    readonly paginas: ModoPaginas,
   ) {}
 
   static readonly padrao = new ConfiguracaoLeitura(
@@ -88,6 +103,7 @@ export class ConfiguracaoLeitura {
     LarguraPagina.padrao,
     FamiliaFonte.padrao,
     TipoFolha.padrao,
+    ModoPaginas.padrao,
   );
 
   static criar(
@@ -96,6 +112,7 @@ export class ConfiguracaoLeitura {
     largura: LarguraPagina = LarguraPagina.padrao,
     fonte: FamiliaFonte = FamiliaFonte.padrao,
     folha: TipoFolha = TipoFolha.padrao,
+    paginas: ModoPaginas = ModoPaginas.padrao,
   ): ConfiguracaoLeitura {
     if (
       !Number.isInteger(tamanhoFonte) ||
@@ -106,7 +123,7 @@ export class ConfiguracaoLeitura {
         `Tamanho da fonte fora de ${TAMANHO_MINIMO}–${TAMANHO_MAXIMO}: ${tamanhoFonte}.`,
       );
     }
-    return new ConfiguracaoLeitura(tema, tamanhoFonte, largura, fonte, folha);
+    return new ConfiguracaoLeitura(tema, tamanhoFonte, largura, fonte, folha, paginas);
   }
 
   get podeAumentar(): boolean {
@@ -146,18 +163,26 @@ export class ConfiguracaoLeitura {
     return folha === this.folha ? this : this.com({ folha });
   }
 
+  /** BL-04 — uma página ou livro aberto, mantendo o resto. */
+  comPaginas(paginas: ModoPaginas): ConfiguracaoLeitura {
+    return paginas === this.paginas ? this : this.com({ paginas });
+  }
+
   equals(outra: ConfiguracaoLeitura): boolean {
     return (
       this.tema === outra.tema &&
       this.tamanhoFonte === outra.tamanhoFonte &&
       this.largura === outra.largura &&
       this.fonte === outra.fonte &&
-      this.folha === outra.folha
+      this.folha === outra.folha &&
+      this.paginas === outra.paginas
     );
   }
 
   private com(
-    m: Partial<Pick<ConfiguracaoLeitura, 'tema' | 'tamanhoFonte' | 'largura' | 'fonte' | 'folha'>>,
+    m: Partial<
+      Pick<ConfiguracaoLeitura, 'tema' | 'tamanhoFonte' | 'largura' | 'fonte' | 'folha' | 'paginas'>
+    >,
   ) {
     return new ConfiguracaoLeitura(
       m.tema ?? this.tema,
@@ -165,6 +190,7 @@ export class ConfiguracaoLeitura {
       m.largura ?? this.largura,
       m.fonte ?? this.fonte,
       m.folha ?? this.folha,
+      m.paginas ?? this.paginas,
     );
   }
 }

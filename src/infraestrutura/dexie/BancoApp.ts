@@ -31,6 +31,8 @@ export interface PreferenciasRegistro {
   fonte?: string;
   /** BL-03: "LISO" | "TEXTURA" | "ENVELHECIDO" | "PAUTADO". Ausente: textura. */
   folha?: string;
+  /** BL-04: "UMA" | "DUAS". Ausente: uma. */
+  paginas?: string;
 }
 
 /** Favorito (docs/06 §6). `chave` = "JHN.3.16" (índice único: um favorito por versículo). */
