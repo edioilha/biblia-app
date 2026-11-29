@@ -89,6 +89,12 @@ flowchart LR
 **Fluxos alternativos**
 - **A1 — Escolher livro/capítulo:** no passo 4, leitor abre o seletor, escolhe livro e capítulo; volta ao passo 3.
 - **A2 — Limite do cânon:** em Apocalipse 22 → próximo, botão fica desabilitado (idem Gênesis 1 → anterior).
+- **A3 — Estudos do capítulo (BL-04, RF01.8):** leitor toca no botão **Estudos do capítulo** da barra superior; sistema abre o painel com as **anotações**, os **favoritos** e os **destaques** do capítulo, cada grupo com o total e na ordem da página. Tocar num item leva ao versículo (rola, marca e foca o número); "Editar nota" abre o editor (UC06 A1). O botão de novo, "Fechar" ou Esc fecham o painel.
+
+**Regras do painel Estudos do capítulo (BL-04):**
+- A partir de 1100 px (iPad deitado, notebook, desktop), o painel fica **ao lado da página**, sem cobri-la, e continua aberto ao tocar num item. Abaixo disso, abre numa **gaveta** no pé da tela, que fecha ao ir para o versículo.
+- Começa fechado; aberto, continua aberto ao trocar de capítulo e mostra o novo. Não é salvo entre aberturas do app.
+- Capítulo sem marcações: o painel explica como favoritar, anotar e marcar.
 
 ---
 

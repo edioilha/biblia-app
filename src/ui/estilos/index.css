@@ -2,6 +2,8 @@
 
 /* Tokens de tema (claro / sépia / escuro) — RF01.7 */
 @theme {
+  /* BL-04 — a partir daqui, o painel "Estudos do capítulo" fica ao lado da página. */
+  --breakpoint-largo: 68.75rem;
   --color-papel: #fbf8f0;
   --color-papel-borda: #ece6d6;
   --color-tinta: #2a2622;
