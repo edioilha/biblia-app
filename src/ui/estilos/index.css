@@ -12,7 +12,7 @@
   --color-sobre-tinta: #fff;
   --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   /* BL-02 — famílias do texto bíblico (a clássica é a --font-serif). */
-  --font-moderna: Charter, 'Sitka Text', Cambria, 'Noto Serif', serif;
+  --font-moderna: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', serif;
   --font-legivel: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, sans-serif;
 }
 
