@@ -185,19 +185,20 @@ test.describe('Configurar leitura (UC12)', () => {
       ['Folha', ['Lisa', 'Pautada', 'Envelhecida', 'Textura', 'Lisa']],
     ] as const) {
       const grupo = page.getByRole('group', { name: nome, exact: true });
-      const contornadas = () =>
-        grupo.locator('label').evaluateAll((labels) =>
-          labels
-            .filter((l) => {
-              const amostra = l.querySelector('input + span');
-              return amostra && getComputedStyle(amostra).outlineStyle !== 'none';
-            })
-            .map((l) => l.lastElementChild?.textContent),
-        );
       for (const opcao of opcoes) {
         await grupo.getByText(opcao, { exact: true }).click();
         await expect(grupo.getByRole('radio', { name: opcao })).toBeChecked();
-        await expect.poll(contornadas, { timeout: 2_000 }).toEqual([opcao]);
+        // `toHaveCSS`, e não `evaluateAll`: depois de trocar a opção, o `evaluateAll` trava a
+        // página no Firefox do Playwright (Linux, no CI).
+        for (const outra of new Set(opcoes)) {
+          const amostra = grupo
+            .locator('label')
+            .filter({ has: page.getByText(outra, { exact: true }) })
+            .locator('input + span');
+          await expect(amostra).toHaveCSS('outline-style', outra === opcao ? 'solid' : 'none', {
+            timeout: 2_000,
+          });
+        }
       }
     }
   });
