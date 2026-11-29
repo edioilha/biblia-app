@@ -54,7 +54,15 @@ const NOME_FOLHA: Record<TipoFolha, string> = {
 };
 
 const opcao =
-  'peer-checked:outline-primaria peer-focus-visible:ring-primaria flex h-10 w-full items-center justify-center rounded-md border border-stone-300 peer-checked:outline-2 peer-checked:outline-offset-1 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2';
+  'peer-focus-visible:ring-primaria flex h-10 w-full items-center justify-center rounded-md border border-stone-300 peer-focus-visible:ring-2 peer-focus-visible:ring-offset-2';
+
+/**
+ * Amostra de uma opção, com contorno na marcada. O contorno vem do estado, não de
+ * `peer-checked`: o WebKit (Safari) nem sempre redesenha o vizinho de um `:checked` e
+ * deixava o contorno na opção errada ou em duas.
+ */
+const classeOpcao = (marcada: boolean) =>
+  marcada ? `${opcao} outline-primaria outline-2 outline-offset-1` : opcao;
 
 const botaoTamanho =
   'focus-visible:outline-primaria flex h-10 flex-1 items-center justify-center rounded-md border border-stone-300 bg-white font-serif hover:bg-stone-50 focus-visible:outline-2 disabled:opacity-40';
@@ -160,7 +168,7 @@ export function PainelLeitura() {
                   />
                   <span
                     aria-hidden="true"
-                    className={`${opcao} bg-white text-lg ${CLASSE_FONTE[fonte]}`}
+                    className={`${classeOpcao(atual.fonte === fonte)} bg-white text-lg ${CLASSE_FONTE[fonte]}`}
                   >
                     Aa
                   </span>
@@ -184,7 +192,7 @@ export function PainelLeitura() {
                   />
                   <span
                     aria-hidden="true"
-                    className={`${opcao} font-serif text-base ${AMOSTRA[tema]}`}
+                    className={`${classeOpcao(atual.tema === tema)} font-serif text-base ${AMOSTRA[tema]}`}
                   >
                     Aa
                   </span>
@@ -209,7 +217,7 @@ export function PainelLeitura() {
                   <span
                     aria-hidden="true"
                     data-folha={folha}
-                    className={`${opcao} amostra-folha`}
+                    className={`${classeOpcao(atual.folha === folha)} amostra-folha`}
                   />
                   <span>{NOME_FOLHA[folha]}</span>
                 </label>
@@ -229,7 +237,10 @@ export function PainelLeitura() {
                     onChange={() => configurar.mutate(atual.comLargura(largura))}
                     className="peer sr-only"
                   />
-                  <span aria-hidden="true" className={`${opcao} bg-white`}>
+                  <span
+                    aria-hidden="true"
+                    className={`${classeOpcao(atual.largura === largura)} bg-white`}
+                  >
                     <span className={`h-4 border-x-2 border-stone-500 ${ICONE_LARGURA[largura]}`} />
                   </span>
                   <span>{NOME_LARGURA[largura]}</span>

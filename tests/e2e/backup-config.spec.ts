@@ -175,4 +175,30 @@ test.describe('Configurar leitura (UC12)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-folha', 'PAUTADO');
     await expect(tituloCapitulo(page)).toBeVisible({ timeout: 30_000 });
   });
+
+  test('o contorno fica só na opção marcada, a cada clique (WebKit)', async ({ page }) => {
+    await abrirJo3(page);
+    await page.getByRole('button', { name: 'Aparência da leitura' }).click();
+
+    for (const [nome, opcoes] of [
+      ['Fonte', ['Moderna', 'Sem serifa', 'Clássica', 'Legível', 'Moderna']],
+      ['Folha', ['Lisa', 'Pautada', 'Envelhecida', 'Textura', 'Lisa']],
+    ] as const) {
+      const grupo = page.getByRole('group', { name: nome, exact: true });
+      const contornadas = () =>
+        grupo.locator('label').evaluateAll((labels) =>
+          labels
+            .filter((l) => {
+              const amostra = l.querySelector('input + span');
+              return amostra && getComputedStyle(amostra).outlineStyle !== 'none';
+            })
+            .map((l) => l.lastElementChild?.textContent),
+        );
+      for (const opcao of opcoes) {
+        await grupo.getByText(opcao, { exact: true }).click();
+        await expect(grupo.getByRole('radio', { name: opcao })).toBeChecked();
+        await expect.poll(contornadas, { timeout: 2_000 }).toEqual([opcao]);
+      }
+    }
+  });
 });
