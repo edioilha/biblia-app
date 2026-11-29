@@ -38,7 +38,7 @@ Sugestão de encaixe, ainda **não planejados** (a decisão acontece na discuss�
 | Fase | Itens do backlog |
 |---|---|
 | 7.9 | ✅ inscrições de planos no backup · ✅ BL-05 `storage.persist()` · BL-01, BL-02 (família), BL-03 e BL-07 ficaram para depois da v1.0 (BL-01, BL-02 e BL-03 já entregues, ver abaixo) |
-| Após 7.6 | BL-04 painel lateral no desktop (depende de favoritos e anotações) |
+| Após 7.6 | ✅ BL-04 painel lateral e livro aberto no desktop (entregue depois da v1.0, ver abaixo) |
 | Qualquer fase | BL-06 teste E2E offline · BL-10 abas de Meus Estudos no celular · BL-11 wiki do projeto · BL-13 plano personalizado · BL-14 trocar versão pela leitura |
 
 ## Depois da v1.0
@@ -52,5 +52,7 @@ Itens do [Backlog](08-backlog.md) e do escopo fora da v1.0 ([Visão §5.2](01-vi
 | BL-01 | Largura da página ajustável (estreita, média, larga) no painel Aa, em telas a partir de 768 px | ✅ | #25 | 2026-11-25 |
 | BL-02, BL-03 | Família da fonte e tipo de folha no painel Aa | ✅ | #28 | 2026-11-28 |
 | — | Correção: preenchimento dos filtros marcados da busca no Safari | ✅ | #29 | 2026-11-28 |
+| BL-04 | Painel **Estudos do capítulo** (anotações, favoritos e destaques): ao lado da página a partir de 1100 px, gaveta nas menores | ✅ | #31 | 2026-11-29 |
+| BL-04 | **Livro aberto**: opção Páginas (Uma / Duas) no Aa; duas páginas que se folheiam com setas, teclado e gesto | ✅ | #32 | 2026-11-29 |
 
-**Candidatos já registrados:** BL-04 livro aberto e painel de anotações no desktop (avaliado e aprovado) · BL-07 modo foco (avaliado) · BL-17 TypeScript 7 e ESLint 10 (preparação em #27) · BL-15 importar tradução de um arquivo do usuário · e os de "Qualquer fase" acima.
+**Candidatos já registrados:** BL-07 modo foco (avaliado) · BL-17 TypeScript 7 e ESLint 10 (preparação em #27) · BL-15 importar tradução de um arquivo do usuário · e os de "Qualquer fase" acima.
