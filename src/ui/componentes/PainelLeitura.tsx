@@ -3,6 +3,7 @@ import {
   ConfiguracaoLeitura,
   FamiliaFonte,
   LarguraPagina,
+  ModoPaginas,
   TAMANHO_MAXIMO,
   Tema,
   TipoFolha,
@@ -30,6 +31,8 @@ const ICONE_LARGURA: Record<LarguraPagina, string> = {
   MEDIA: 'w-5',
   LARGA: 'w-7',
 };
+
+const NOME_PAGINAS: Record<ModoPaginas, string> = { UMA: 'Uma', DUAS: 'Duas' };
 
 const NOME_FONTE: Record<FamiliaFonte, string> = {
   CLASSICA: 'Clássica',
@@ -70,7 +73,8 @@ const botaoTamanho =
 /**
  * UC12 — botão "Aa" da leitura: abre um painel com o tamanho do texto (A− / A+), a fonte
  * (BL-02), o tema, o tipo de folha (BL-03) e, a partir de 768 px, a largura da página
- * (BL-01; no celular a página já ocupa a tela).
+ * (BL-01; no celular a página já ocupa a tela) e, a partir de 1100 px, uma ou duas páginas
+ * (BL-04, livro aberto; com duas, a largura some).
  * As mudanças valem na hora e ficam salvas. Esc fecha e devolve o foco ao botão; clicar
  * fora também fecha.
  */
@@ -224,7 +228,36 @@ export function PainelLeitura() {
               ))}
             </div>
           </fieldset>
-          <fieldset className="hidden flex-col gap-2 md:flex">
+          <fieldset className="largo:flex hidden flex-col gap-2">
+            <legend className="mb-2 font-medium">Páginas</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {ModoPaginas.todos.map((paginas) => (
+                <label key={paginas} className="flex cursor-pointer flex-col items-center gap-1">
+                  <input
+                    type="radio"
+                    name={`${id}-paginas`}
+                    value={paginas}
+                    checked={atual.paginas === paginas}
+                    onChange={() => configurar.mutate(atual.comPaginas(paginas))}
+                    className="peer sr-only"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`${classeOpcao(atual.paginas === paginas)} gap-0.5 bg-white`}
+                  >
+                    {Array.from({ length: paginas === 'UMA' ? 1 : 2 }, (_, i) => (
+                      <span key={i} className="h-5 w-3.5 rounded-[2px] border-2 border-stone-500" />
+                    ))}
+                  </span>
+                  <span>{NOME_PAGINAS[paginas]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {/* No livro aberto, cada página tem largura própria: a largura só vale para uma página. */}
+          <fieldset
+            className={`hidden flex-col gap-2 md:flex ${atual.paginas === 'DUAS' ? 'largo:hidden' : ''}`}
+          >
             <legend className="mb-2 font-medium">Largura da página</legend>
             <div className="grid grid-cols-3 gap-2">
               {LarguraPagina.todas.map((largura) => (

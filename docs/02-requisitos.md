@@ -16,6 +16,7 @@
 | RF01.6 | Página de leitura com aparência de **folha de papel/livro** (textura, margens, tipografia serifada, número do versículo sobrescrito) | M |
 | RF01.7 | Ajustar tamanho e família da fonte, tema (claro, sépia, escuro) e tipo de folha (BL-02, BL-03) | S |
 | RF01.8 | Painel **Estudos do capítulo** com as anotações, os favoritos e os destaques do capítulo aberto: ao lado da página em telas largas, em gaveta nas menores (BL-04) | C |
+| RF01.9 | **Livro aberto**: em telas largas, opção de ler em duas páginas lado a lado que se folheiam (BL-04) | C |
 
 ### RF02 — Busca
 

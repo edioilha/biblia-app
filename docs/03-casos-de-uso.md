@@ -95,6 +95,7 @@ flowchart LR
 - A partir de 1100 px (iPad deitado, notebook, desktop), o painel fica **ao lado da página**, sem cobri-la, e continua aberto ao tocar num item. Abaixo disso, abre numa **gaveta** no pé da tela, que fecha ao ir para o versículo.
 - Começa fechado; aberto, continua aberto ao trocar de capítulo e mostra o novo. Não é salvo entre aberturas do app.
 - Capítulo sem marcações: o painel explica como favoritar, anotar e marcar.
+- Com o livro aberto (UC12, BL-04), o painel só fica ao lado se ainda couberem as duas páginas (a partir de 1440 px); senão, a leitura volta a uma página enquanto o painel está aberto.
 
 ---
 
@@ -359,11 +360,11 @@ flowchart LR
 |---|---|
 | Ator | Leitor |
 | Pré-condição | — |
-| Pós-condição | Tema, tamanho e família da fonte, tipo de folha e largura da página salvos nas preferências |
+| Pós-condição | Tema, tamanho e família da fonte, tipo de folha, largura da página e páginas salvos nas preferências |
 
 **Fluxo principal**
 1. Na leitura, leitor toca no botão **Aa** da barra.
-2. Sistema abre o painel com **Tamanho do texto** (A− / A+, 7 níveis, o 3º é o padrão), **Fonte** (Clássica, Moderna, Sem serifa, Legível), **Tema** (Claro, Sépia, Escuro), **Folha** (Lisa, Textura, Envelhecida, Pautada) e, em telas a partir de 768 px, **Largura da página** (Estreita, Média, Larga).
+2. Sistema abre o painel com **Tamanho do texto** (A− / A+, 7 níveis, o 3º é o padrão), **Fonte** (Clássica, Moderna, Sem serifa, Legível), **Tema** (Claro, Sépia, Escuro), **Folha** (Lisa, Textura, Envelhecida, Pautada) em telas a partir de 1100 px, **Páginas** (Uma, Duas) e, a partir de 768 px, **Largura da página** (Estreita, Média, Larga).
 3. Cada mudança vale na hora e é salva; Esc ou tocar fora fecha o painel.
 
 **Regras (decisões da fase 7.9):**
@@ -387,6 +388,13 @@ flowchart LR
 - Na Pautada, a altura da linha é arredondada para pixels inteiros, para a pauta não escorregar do texto em capítulos longos; as linhas recomeçam em cada parágrafo (notas inline não as desalinham).
 - Cada opção do painel mostra uma amostra da folha no tema atual.
 - Fonte e folha ficam salvas neste aparelho com o resto da configuração (não entram no backup) e são aplicadas antes de a página aparecer.
+
+**Regras das páginas — livro aberto (BL-04, RF01.9):**
+- **Uma** (o padrão) é a página que rola; **Duas** abre o capítulo como um livro: duas folhas lado a lado, cada uma com o número da página, e o texto passa de uma para a outra. A opção só aparece a partir de 1100 px; abaixo disso (ou com o painel Estudos do capítulo ao lado e menos de 1440 px), a leitura volta a uma página sem perder a escolha.
+- Com **Duas**, a largura da página some do painel: as folhas ocupam a largura da leitura.
+- **Folhear:** as setas da leitura, ← → e o gesto viram o par de páginas ("Próximas páginas", "Páginas anteriores"). No último par, a seta vai para o próximo capítulo (que abre no primeiro par); no primeiro, para o anterior, que abre no **último** par. Um aviso abaixo do livro diz "Páginas 3–4 de 9" (lido pelo leitor de tela).
+- O livro **segue o foco e os destinos**: o versículo pedido na rota (UC02), o item do painel Estudos do capítulo, a nota de rodapé e o Tab do teclado abrem o par onde estão.
+- Tamanho, fonte, notas e a janela redesenham as páginas na hora, mantendo o par aberto quando ainda existe.
 
 ---
 

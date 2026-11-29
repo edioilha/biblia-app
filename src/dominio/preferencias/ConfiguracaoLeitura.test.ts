@@ -4,6 +4,7 @@ import {
   ConfiguracaoLeituraInvalidaError,
   FamiliaFonte,
   LarguraPagina,
+  ModoPaginas,
   TAMANHO_MAXIMO,
   TAMANHO_MINIMO,
   Tema,
@@ -105,6 +106,31 @@ describe('ConfiguracaoLeitura (UC12)', () => {
       expect(TipoFolha.todas).toEqual(['LISO', 'TEXTURA', 'ENVELHECIDO', 'PAUTADO']);
       expect(TipoFolha.de('LISO')).toBe('LISO');
       expect(() => TipoFolha.de('PAPIRO')).toThrow(ConfiguracaoLeituraInvalidaError);
+    });
+  });
+
+  describe('páginas (BL-04)', () => {
+    it('padrão é uma página; trocar mantém o resto', () => {
+      expect(ConfiguracaoLeitura.padrao.paginas).toBe('UMA');
+      const c = ConfiguracaoLeitura.criar('SEPIA', 4, 'LARGA', 'MODERNA', 'LISO');
+      const d = c.comPaginas('DUAS');
+      expect([d.tema, d.tamanhoFonte, d.largura, d.fonte, d.folha, d.paginas]).toEqual([
+        'SEPIA',
+        4,
+        'LARGA',
+        'MODERNA',
+        'LISO',
+        'DUAS',
+      ]);
+      expect(d.comPaginas('DUAS')).toBe(d);
+      expect(d.equals(c)).toBe(false);
+      expect(d.comTema('CLARO').paginas).toBe('DUAS');
+    });
+
+    it('valida o valor', () => {
+      expect(ModoPaginas.todos).toEqual(['UMA', 'DUAS']);
+      expect(ModoPaginas.de('DUAS')).toBe('DUAS');
+      expect(() => ModoPaginas.de('TRES')).toThrow(ConfiguracaoLeituraInvalidaError);
     });
   });
 });

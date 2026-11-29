@@ -35,6 +35,7 @@ describe('DexiePreferenciasRepository', () => {
       largura: 'ESTREITA',
       fonte: 'CLASSICA',
       folha: 'TEXTURA',
+      paginas: 'UMA',
     });
   });
 
@@ -77,6 +78,21 @@ describe('DexiePreferenciasRepository', () => {
     await db.preferencias.put({ ...antigo, fonte: 'COMIC' });
     expect((await repo.obter())?.leitura).toEqual(ConfiguracaoLeitura.padrao);
     await db.preferencias.put({ ...antigo, folha: 'PAPIRO' });
+    expect((await repo.obter())?.leitura).toEqual(ConfiguracaoLeitura.padrao);
+  });
+
+  it('guarda as páginas; registro sem elas (anterior ao BL-04) usa uma página (BL-04)', async () => {
+    const leitura = ConfiguracaoLeitura.criar('CLARO', 3, 'ESTREITA', 'CLASSICA', 'LISO', 'DUAS');
+    await repo.salvar(
+      Preferencias.criar(VersaoId.de('BLIVRE'), Referencia.parse('Jo 3', canon), leitura),
+    );
+    expect((await repo.obter())?.leitura.paginas).toBe('DUAS');
+    const base = { id: 'usuario', versaoAtiva: 'BLIVRE', ultimaPosicao: 'JHN.3' } as const;
+    await db.preferencias.put({ ...base, tema: 'ESCURO', tamanhoFonte: 5, folha: 'LISO' });
+    expect((await repo.obter())?.leitura).toEqual(
+      ConfiguracaoLeitura.criar('ESCURO', 5, 'ESTREITA', 'CLASSICA', 'LISO'),
+    );
+    await db.preferencias.put({ ...base, paginas: 'TRES' });
     expect((await repo.obter())?.leitura).toEqual(ConfiguracaoLeitura.padrao);
   });
 

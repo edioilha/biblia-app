@@ -4,6 +4,7 @@ import {
   ConfiguracaoLeitura,
   FamiliaFonte,
   LarguraPagina,
+  ModoPaginas,
   Preferencias,
   Tema,
   TipoFolha,
@@ -41,6 +42,7 @@ export class DexiePreferenciasRepository implements PreferenciasRepository {
       largura: p.leitura.largura,
       fonte: p.leitura.fonte,
       folha: p.leitura.folha,
+      paginas: p.leitura.paginas,
     });
   }
 
@@ -57,6 +59,7 @@ export class DexiePreferenciasRepository implements PreferenciasRepository {
         r.largura === undefined ? padrao.largura : LarguraPagina.de(r.largura),
         r.fonte === undefined ? padrao.fonte : FamiliaFonte.de(r.fonte),
         r.folha === undefined ? padrao.folha : TipoFolha.de(r.folha),
+        r.paginas === undefined ? padrao.paginas : ModoPaginas.de(r.paginas),
       );
     } catch {
       return padrao;
