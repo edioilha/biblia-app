@@ -11,7 +11,7 @@ PWA offline-first para leitura e estudo da Bíblia: SPA cliente pura, sem backen
 
 ## Ambiente
 
-- **Node 26** (`.nvmrc`) via **fnm**. O padrão do fnm pode ser outra versão: confira `node -v` e use `fnm use` antes de rodar `npm`.
+- **Node 26** (`.nvmrc`): confira `node -v` antes de rodar `npm`. O **fnm** é opcional; onde ele estiver instalado, use `fnm use` (o padrão dele pode ser outra versão).
 - Dois Macs (Intel e M4): as ferramentas podem estar em lugares diferentes. Em caso de dúvida, rode num shell de login (`zsh -lic '...'`).
 
 ## Comandos
@@ -20,14 +20,14 @@ PWA offline-first para leitura e estudo da Bíblia: SPA cliente pura, sem backen
 npm run dev            # http://localhost:5173/biblia-app/
 npm test               # Vitest (unitários + integração)
 npm run test:coverage  # com cobertura (mínimo 80% em dominio/ e aplicacao/)
-npm run test:e2e       # build + preview + Playwright (chromium, firefox, webkit)
+npm run test:e2e       # build + preview + Playwright (chromium, firefox, webkit e mobile = iPhone 15)
 npm run lint           # ESLint, com a regra de dependência entre camadas
 npm run typecheck
 npm run format:check
 npm run build
 ```
 
-O CI roda, nesta ordem: `npm ci → audit → format:check → lint → typecheck → test:coverage → build → e2e` (docs/07 §6). Antes de abrir um PR, rode tudo isso menos o e2e; o e2e, quando a mudança mexe em UI.
+O CI roda, nesta ordem: `npm ci → audit → format:check → lint → typecheck → test:coverage → build → e2e` (docs/07 §6). Antes de abrir um PR, rode tudo isso menos o e2e; o e2e, quando a mudança mexe em UI. No Mac, o e2e local **pula o Firefox** (não inicia no macOS 27); ele só roda no CI (Linux).
 
 ## Arquitetura (ADR 0006 · docs/06)
 
@@ -38,11 +38,16 @@ Hexagonal, em `src/`:
 | `dominio/` | nada | value objects e entidades imutáveis, erros de domínio |
 | `aplicacao/` | `dominio` | casos de uso (`casos-de-uso/`) e portas (`portas/`) |
 | `infraestrutura/` | `dominio`, `aplicacao` | Dexie, MiniSearch (Web Worker + Comlink), fontes de versões, backup |
-| `ui/` | todas (via `container.ts`) | React, rotas, TanStack Query, CSS (`ui/estilos/index.css`) |
+| `ui/` | `dominio`, `aplicacao` | React, rotas, TanStack Query, CSS (`ui/estilos/index.css`) |
 
-O ESLint (`eslint-plugin-boundaries`) bloqueia importações fora dessa regra.
+Cada camada também pode importar a si mesma. **Nenhuma camada importa `container.ts`** (Composition Root): o `main.tsx` importa as dependências dele e as entrega pelo `DependenciasProvider`; a `ui/` as lê com `useDependencias()`. O ESLint (`eslint-plugin-boundaries`) bloqueia importações fora dessa regra.
 
-Convenções (docs/07 §5): TS `strict` com `noUncheckedIndexedAccess` e `exactOptionalPropertyTypes`; sem `any`; sem `!` fora de testes; erros de domínio como classes; arquivos de classe em `PascalCase.ts`, os demais em `kebab-case.ts`; testes ao lado do arquivo (`X.test.ts`).
+Convenções (docs/07 §5): TS `strict` com `noUncheckedIndexedAccess` e `exactOptionalPropertyTypes`; sem `any`; sem `!` (non-null assertion), nem em testes; erros de domínio como classes; arquivos de classes, tipos, casos de uso e componentes React em `PascalCase`, os demais em `camelCase` (hooks: `useX.ts`), e os de `tests/e2e/` em `kebab-case`; testes ao lado do arquivo (`X.test.ts`).
+
+Armadilhas de navegador:
+
+- **WebKit (Safari):** não use `peer-checked:` para mostrar a opção marcada; o estilo pode ficar desatualizado. Aplique as classes pelo estado do React (ex.: `Chip.tsx`, `PainelLeitura.tsx`).
+- **Firefox no Playwright:** `locator.evaluateAll` travou a página depois de trocar a fonte no painel Aa. Nesse caso, use `toHaveCSS` (ex.: `backup-config.spec.ts`).
 
 Preferências de leitura (UC12): `dominio/preferencias/ConfiguracaoLeitura.ts`. São espelhadas no `localStorage` por `ui/tema.ts`, e `public/tema-inicial.js` as aplica antes do React, para o tema não piscar. Um campo novo nas preferências precisa passar por esses três lugares e pelo `DexiePreferenciasRepository`.
 
