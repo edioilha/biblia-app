@@ -8,6 +8,7 @@ import type {
   MarcacoesDoCapitulo,
   NotaAncorada,
 } from '../../dominio/estudo';
+import type { LivroAberto } from '../hooks/useLivroAberto';
 import { idBotaoVersiculo } from './idsVersiculo';
 import { Markdown } from './markdown';
 import { ATRIBUTO_TEXTO } from './selecaoTexto';
@@ -32,6 +33,10 @@ interface Props {
   onEditarNota?: (anotacao: Anotacao) => void;
   /** Elemento com o texto bíblico (raiz da seleção do marca-texto). */
   refTexto?: Ref<HTMLDivElement>;
+  /** BL-04 — livro aberto (duas páginas que se folheiam); `null`: uma página que rola. */
+  livroAberto?: LivroAberto | null;
+  /** Elemento das colunas do livro aberto (cada coluna é uma página). */
+  refColunas?: Ref<HTMLDivElement>;
 }
 
 /**
@@ -54,9 +59,13 @@ export function PaginaPapel({
   onTocarDestaque,
   onEditarNota,
   refTexto,
+  livroAberto = null,
+  refColunas,
 }: Props) {
   const { capitulo, livro, versiculoEmFoco } = aberto;
   const pagina = useRef<HTMLElement>(null);
+  // O <article> muda ao trocar de uma para duas páginas: o ouvinte de clique acompanha.
+  const emLivro = livroAberto !== null;
   const tocarDestaque = useRef(onTocarDestaque);
   useEffect(() => {
     tocarDestaque.current = onTocarDestaque;
@@ -73,15 +82,21 @@ export function PaginaPapel({
     }
     el?.addEventListener('click', aoClicar);
     return () => el?.removeEventListener('click', aoClicar);
-  }, []);
+  }, [emLivro]);
   const chaveCapitulo = capitulo.referencia.chave();
+  // Uma página: rola a janela; livro aberto: folheia até o par do elemento.
+  const revelarEl = livroAberto ? livroAberto.revelar : rolarAte;
+  const revelar = useRef(revelarEl);
+  useEffect(() => {
+    revelar.current = revelarEl;
+  });
 
   // Ao trocar de capítulo: rola até o versículo em foco (UC02) ou ao topo.
   // Depende da chave (não do objeto), para não rolar quando o mesmo capítulo é relido.
   useEffect(() => {
     const alvo = versiculoEmFoco ? document.getElementById(`v${versiculoEmFoco}`) : null;
     if (alvo) {
-      alvo.scrollIntoView?.({ block: 'center' });
+      revelar.current(alvo);
     } else {
       window.scrollTo?.({ top: 0 });
     }
@@ -163,7 +178,7 @@ export function PaginaPapel({
               ativo: destaqueAtivo,
               emendaAntes,
               emendaDepois,
-              onMarcador: irParaNota,
+              onMarcador: (n) => irParaNota(n, revelarEl),
             })}
           </span>
         </span>
@@ -173,13 +188,8 @@ export function PaginaPapel({
     );
   };
 
-  return (
-    <article
-      ref={pagina}
-      lang="pt-BR"
-      aria-labelledby="titulo-capitulo"
-      className="pagina-papel border-papel-borda mx-auto w-full max-w-2xl rounded-sm border px-6 pt-8 pb-12 font-serif shadow-xl sm:px-14 sm:pt-10"
-    >
+  const conteudo = (
+    <>
       <header className="text-tinta-suave flex justify-between gap-4 font-sans text-[0.7rem] tracking-[0.18em] uppercase">
         <span>{livro.nome}</span>
         <span>{nomeVersao}</span>
@@ -241,7 +251,7 @@ export function PaginaPapel({
                   <div className="mt-0.5 flex gap-1">
                     <BotaoNota onClick={() => onEditarNota?.(n.anotacao)}>Editar nota</BotaoNota>
                     <BotaoNota
-                      onClick={() => voltarAoMarcador(n)}
+                      onClick={() => voltarAoMarcador(n, revelarEl)}
                       rotulo={`Voltar ao marcador ${n.numero}`}
                     >
                       ↩︎ Voltar ao texto
@@ -253,20 +263,74 @@ export function PaginaPapel({
           </ol>
         </section>
       )}
+    </>
+  );
+
+  if (!livroAberto) {
+    return (
+      <article
+        ref={pagina}
+        lang="pt-BR"
+        aria-labelledby="titulo-capitulo"
+        className="pagina-papel border-papel-borda mx-auto w-full max-w-2xl rounded-sm border px-6 pt-8 pb-12 font-serif shadow-xl sm:px-14 sm:pt-10"
+      >
+        {conteudo}
+      </article>
+    );
+  }
+
+  // BL-04 — livro aberto: duas folhas desenhadas atrás e o texto em colunas por cima,
+  // cada coluna alinhada ao miolo de uma folha (ver .livro-aberto em estilos/index.css).
+  const { par, paginas } = livroAberto;
+  const numeroPagina = (lado: 0 | 1) => 2 * par + lado + 1;
+  return (
+    <article
+      ref={pagina}
+      lang="pt-BR"
+      aria-labelledby="titulo-capitulo"
+      className="livro-aberto relative mx-auto w-full font-serif"
+    >
+      <div aria-hidden="true" className="absolute inset-0 grid grid-cols-2 gap-(--dobra-livro)">
+        {([0, 1] as const).map((lado) => (
+          <div
+            key={lado}
+            data-lado={lado === 0 ? 'esquerdo' : 'direito'}
+            className="folha-livro border-papel-borda relative rounded-sm border shadow-xl"
+          >
+            {numeroPagina(lado) <= paginas && (
+              <span className="text-tinta-suave absolute inset-x-0 bottom-4 text-center font-sans text-xs tabular-nums">
+                {numeroPagina(lado)}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="relative px-(--margem-livro) pt-10 pb-12">
+        <div className="colunas-livro">
+          <div ref={refColunas} className="texto-colunas">
+            {conteudo}
+          </div>
+        </div>
+      </div>
     </article>
   );
 }
 
-/** RF05.3 — marcador → nota no rodapé (rola e foca). */
-function irParaNota(nota: NotaAncorada) {
+/** Uma página: rola a janela até o elemento. */
+function rolarAte(el: Element) {
+  el.scrollIntoView?.({ block: 'center' });
+}
+
+/** RF05.3 — marcador → nota no rodapé (rola ou folheia, e foca). */
+function irParaNota(nota: NotaAncorada, revelar: (el: Element) => void) {
   const el = document.getElementById(idNotaRodape(nota.anotacao.id));
-  el?.scrollIntoView?.({ block: 'center' });
+  if (el) revelar(el);
   el?.focus({ preventScroll: true });
 }
 
-function voltarAoMarcador(nota: NotaAncorada) {
+function voltarAoMarcador(nota: NotaAncorada, revelar: (el: Element) => void) {
   const el = document.getElementById(idMarcador(nota.anotacao.id));
-  el?.scrollIntoView?.({ block: 'center' });
+  if (el) revelar(el);
   el?.focus({ preventScroll: true });
 }
 

@@ -4,8 +4,8 @@ import type { PreferenciasRepository } from '../portas';
 import { primeiroCapitulo } from './ObterPosicaoInicial';
 
 /**
- * UC12 — Configurar leitura: tema e tamanho da fonte (RF01.7) e largura da página (BL-01),
- * salvos nas preferências.
+ * UC12 — Configurar leitura: tema e tamanho da fonte (RF01.7), largura da página (BL-01),
+ * família da fonte (BL-02) e tipo de folha (BL-03), salvos nas preferências.
  */
 export class ConfigurarLeitura {
   constructor(
@@ -14,7 +14,7 @@ export class ConfigurarLeitura {
     private readonly versaoPadrao: VersaoId,
   ) {}
 
-  /** A configuração atual; a padrão (claro, tamanho 3, estreita) na primeira execução. */
+  /** A configuração atual; na primeira execução, `ConfiguracaoLeitura.padrao`. */
   async obter(): Promise<ConfiguracaoLeitura> {
     return (await this.preferencias.obter())?.leitura ?? ConfiguracaoLeitura.padrao;
   }

@@ -14,9 +14,9 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 | ID | Item | Relação | Status |
 |---|---|---|---|
 | BL-01 | Largura ajustável da área de leitura | RF01.6, UC12 | feito |
-| BL-02 | Tamanho e família da fonte | RF01.7, UC12 | ideia |
-| BL-03 | Tipo de folha (tema da página) | RF01.6, RF01.7, UC12 | ideia |
-| BL-04 | Aproveitar o espaço lateral no desktop | UC01, UC04, UC06 | ideia |
+| BL-02 | Tamanho e família da fonte | RF01.7, UC12 | feito |
+| BL-03 | Tipo de folha (tema da página) | RF01.6, RF01.7, UC12 | feito |
+| BL-04 | Aproveitar o espaço lateral no desktop | UC01, UC04, UC06, UC12 | feito |
 | BL-05 | Persistência garantida do armazenamento (`navigator.storage.persist()`) | backup | feito (fase 7.9) |
 | BL-06 | Teste E2E de uso offline | RNF (PWA) | ideia |
 | BL-07 | Modo foco de leitura | UC01, UC12 | ideia |
@@ -46,12 +46,14 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 - **Ideia:** ajuste de tamanho (A− / A+, com limites) e escolha de família (ex.: serifada clássica, serifada moderna, sem serifa, fonte para dislexia).
 - **A decidir:** quais fontes empacotar (impacto no tamanho do PWA/cache offline e licenças).
 - **Fase 7.9:** o tamanho (A− / A+, 7 níveis) foi entregue com o UC12 (RF01.7); a escolha de família continua aqui.
+- **Decidido e feito (2026-11-26):** quatro famílias no painel **Aa**: Clássica (padrão), Moderna e Sem serifa (fontes do sistema, sem peso) e Legível (Atkinson Hyperlegible, OFL, a única embarcada: peso 400, ~17 KB no cache offline). Regras no UC12.
 
 ### BL-03 — Tipo de folha (tema da página)
 
 - **Origem:** mesmo feedback; temas claro/sépia/escuro já previstos em RF01.7.
 - **Ideia:** além dos temas, variar o "papel": liso, com textura, envelhecido, pautado, modo noturno com baixo contraste.
 - **A decidir:** quanto da textura vira imagem (peso) vs. CSS; contraste mínimo WCAG AA em todos os tipos.
+- **Decidido e feito (2026-11-26):** Lisa, Textura (padrão), Envelhecida e Pautada, só com CSS, em qualquer tema, com contraste AA conferido no pior ponto. O "noturno de baixo contraste" ficou de fora: seria um quarto tema, não um tipo de folha, e esbarra no AA. Regras no UC12.
 
 ### BL-04 — Aproveitar o espaço lateral no desktop
 
@@ -63,6 +65,9 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 - **Avaliação (2026-11-25, com prévia):** as duas ideias foram aprovadas para seguir.
   - **Livro aberto:** duas páginas lado a lado, só em telas largas (a partir de ~1100 px, iPad deitado e desktop); nas menores, a leitura continua em uma página.
   - **Painel de anotações:** anotações, favoritos e destaques do capítulo ao lado da página em telas largas; nas menores, abrem numa gaveta por baixo.
+- **Decidido (2026-11-29):** dois PRs, o painel primeiro. O painel abre e fecha por um botão e mostra anotações, favoritos e destaques. O livro aberto vai **folhear de verdade** (cada par de páginas mostra uma parte do capítulo; setas, teclado e gesto viram a página).
+- **Painel feito:** botão **Estudos do capítulo** na barra da leitura; ao lado da página a partir de 1100 px, gaveta abaixo disso. Regras no UC01 A3 (RF01.8).
+- **Livro aberto feito:** opção **Páginas: Uma / Duas** no painel Aa (decidido em 2026-11-29: opção, não automático), a partir de 1100 px; com o painel ao lado e menos de 1440 px, volta a uma página. Regras no UC12 (RF01.9).
 
 ### BL-05 — Persistência garantida do armazenamento
 
