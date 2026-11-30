@@ -36,6 +36,7 @@ Aplicação web **offline-first (PWA)** para leitura e estudo da Bíblia: págin
 | 08 | [Backlog](docs/08-backlog.md) | Vivo |
 | 09 | [Roadmap](docs/09-roadmap.md) | Vivo |
 | — | [Decisões de arquitetura (ADRs)](docs/adr/README.md) | Em revisão |
+| — | [Guia: solicitar autorização de uso de uma tradução](docs/guias/solicitar-autorizacao-traducao.md) | Referência |
 
 ## Stack
 
