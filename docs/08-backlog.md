@@ -169,10 +169,10 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
   `typescript-eslint`, `react-hooks`, `react-refresh` e `boundaries` já aceitam o ESLint 10.
 - **Preparação feita:** `@testing-library/dom` virou dependência explícita (era só peer do `@testing-library/react`). Sem isso, instalar com `--legacy-peer-deps` remove o pacote e quebra 35 checagens de tipo nos testes de UI, o que parece culpa do TS 7, mas não é.
 - **Receita e andamento:**
-  1. **ESLint 10 (migrado em 2026-11-30):** `eslint` 10.16 e `@eslint/js` 10.0.1, com um `overrides` para a peer do `eslint-plugin-jsx-a11y` 6.10.2, que só declara suporte até o ESLint 9. **Remover o `overrides`** quando sair uma versão compatível do plugin. `eslint.config.js` e o código não precisaram mudar.
+  1. **ESLint 10 (migrado em 2026-11-30, #35):** `eslint` 10.16 e `@eslint/js` 10.0.1, com um `overrides` para a peer do `eslint-plugin-jsx-a11y` 6.10.2, que só declara suporte até o ESLint 9. **Remover o `overrides`** quando sair uma versão compatível do plugin. `eslint.config.js` e o código não precisaram mudar.
      - **Regras:** nenhuma saiu; entraram `no-unassigned-vars`, `no-useless-assignment` e `preserve-caught-error`; mudaram as opções de `no-constant-binary-expression` e `no-shadow-restricted-names`.
      - **Conferência:** código com erros propositais confirmou que `jsx-a11y` (10 regras), `react-hooks`, `react-refresh`, `boundaries` e `typescript-eslint` continuam detectando problemas.
-     - **Pendente:** remover no Dependabot o `ignore` da major 10 de `eslint` e `@eslint/js` (#22 e #20), para receber as próximas versões 10.x.
+     - **Dependabot (a confirmar):** o GitHub não permitiu reabrir #20 e #22. A [documentação](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/managing-pull-requests-for-dependency-updates) indica que o `ignore` também deixa de valer quando a atualização sugerida é feita manualmente, como no #35, mas isso ainda não foi confirmado. No próximo PR do Dependabot, comentar `@dependabot show eslint ignore conditions` e, em outro comentário, `@dependabot show @eslint/js ignore conditions`. Até lá, acompanhar as versões 10.x com `npm outdated`.
   2. **TypeScript 7:** esperar o `typescript-eslint` aceitar TS 7 (acompanhar a issue de suporte no repositório deles). Aí atualizar os dois juntos; o código não precisa de mudança.
   3. Em cada passo: `npm ci`, `lint`, `typecheck`, `test:coverage`, `build` e e2e no CI.
 
