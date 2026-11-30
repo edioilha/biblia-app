@@ -101,11 +101,11 @@ Validação automática: **commitlint** + **Husky** (hook `commit-msg`).
 ### Convenções de código
 
 - Identificadores conforme [ADR 0001](adr/0001-idioma-dos-identificadores.md).
-- Arquivos de classes em `PascalCase.ts` (`Referencia.ts`); demais em `kebab-case.ts`.
+- Arquivos de classes, tipos, casos de uso e componentes React em `PascalCase` (`Referencia.ts`, `Chip.tsx`); os demais em `camelCase` (`parametrosBusca.ts`; hooks: `useBusca.ts`); os de `tests/e2e/` em `kebab-case` (`marca-texto.spec.ts`).
 - Um agregado/entidade por arquivo; testes ao lado: `Referencia.test.ts`.
 - Value objects **imutáveis** (`readonly`, métodos retornam novas instâncias).
 - Erros de domínio como classes (`ReferenciaInvalidaError`), nunca `throw "string"`.
-- Sem `any`; sem `!` (non-null assertion) fora de testes.
+- Sem `any`; sem `!` (non-null assertion), nem em testes (o ESLint bloqueia).
 
 ## 6. CI (GitHub Actions)
 

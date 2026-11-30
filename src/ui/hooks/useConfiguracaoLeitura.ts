@@ -3,7 +3,7 @@ import type { ConfiguracaoLeitura } from '../../dominio/preferencias';
 import { chaves } from '../consultas/clienteConsultas';
 import { useDependencias } from '../contexto/Dependencias';
 
-/** UC12 — tema e tamanho da fonte (`undefined` só enquanto carrega). */
+/** UC12 — tema, tamanho, largura, fonte e folha (`undefined` só enquanto carrega). */
 export function useConfiguracaoLeitura() {
   const { configurarLeitura } = useDependencias();
   return useQuery({
@@ -13,7 +13,7 @@ export function useConfiguracaoLeitura() {
 }
 
 /**
- * UC12 — muda o tema ou o tamanho. Otimista: a tela muda na hora; se não salvar, volta ao
+ * UC12 — muda a configuração. Otimista: a tela muda na hora; se não salvar, volta ao
  * que estava gravado.
  */
 export function useConfigurarLeitura() {

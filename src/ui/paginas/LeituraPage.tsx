@@ -18,10 +18,19 @@ import { FaixaPlano } from '../componentes/FaixaPlano';
 import { idBotaoVersiculo } from '../componentes/idsVersiculo';
 import { NOME_COR } from '../componentes/nomesCores';
 import { PaginaPapel } from '../componentes/PaginaPapel';
+import {
+  CONSULTA_LIVRO_COM_PAINEL,
+  CONSULTA_PAINEL_LATERAL,
+  ID_PAINEL_CAPITULO,
+  PainelCapitulo,
+} from '../componentes/PainelCapitulo';
 import { PainelLeitura } from '../componentes/PainelLeitura';
 import { SeletorReferencia } from '../componentes/SeletorReferencia';
 import { useDependencias } from '../contexto/Dependencias';
 import { useCapitulo } from '../hooks/useCapitulo';
+import { useConfiguracaoLeitura } from '../hooks/useConfiguracaoLeitura';
+import { useConsultaMidia } from '../hooks/useConsultaMidia';
+import { useLivroAberto } from '../hooks/useLivroAberto';
 import { useEditarAnotacoes } from '../hooks/useAnotacoes';
 import { useEditarDestaques, type AcaoDestaque } from '../hooks/useDestaques';
 import { useAlternarFavorito } from '../hooks/useFavoritos';
@@ -64,7 +73,36 @@ function Leitura({
     destino ? () => void navigate(caminhoLeitura(destino)) : null;
   const irAnterior = irPara(exibido?.anterior);
   const irProximo = irPara(exibido?.proximo);
-  const toque = useNavegacaoCapitulos(irAnterior, irProximo);
+
+  // BL-04 — painel "Estudos do capítulo": ao lado da página em telas largas, gaveta nas
+  // menores. Continua aberto ao trocar de capítulo.
+  const [painelAberto, setPainelAberto] = useState(false);
+  const lateral = useConsultaMidia(CONSULTA_PAINEL_LATERAL);
+  const painelAoLado = painelAberto && lateral;
+
+  // BL-04 — livro aberto (opção "Duas" no Aa): só em telas largas e, com o painel aberto,
+  // só se ainda couberem as duas páginas; senão, uma página que rola.
+  const leitura = useConfiguracaoLeitura();
+  const cabeComPainel = useConsultaMidia(CONSULTA_LIVRO_COM_PAINEL);
+  const duasPaginas = leitura?.paginas === 'DUAS' && lateral && (!painelAberto || cabeComPainel);
+  const [refColunas, livroAberto] = useLivroAberto(
+    duasPaginas,
+    exibido?.capitulo.referencia.chave() ?? null,
+  );
+  // Folheando, as setas, ← → e o gesto viram a página; no fim (ou no começo), o capítulo.
+  const voltarPagina = duasPaginas && livroAberto.par > 0 ? livroAberto.voltar : null;
+  const avancarPagina =
+    duasPaginas && livroAberto.par < livroAberto.pares - 1 ? livroAberto.avancar : null;
+  const anterior =
+    voltarPagina ??
+    (irAnterior && duasPaginas
+      ? () => {
+          livroAberto.abrirNoFim();
+          irAnterior();
+        }
+      : irAnterior);
+  const proximo = avancarPagina ?? irProximo;
+  const toque = useNavegacaoCapitulos(anterior, proximo);
 
   const titulo = ref.doCapitulo().formatar(canon.livro(ref.livro));
   useEffect(() => {
@@ -319,9 +357,26 @@ function Leitura({
     );
   };
 
+  const botaoPainel = useRef<HTMLButtonElement>(null);
+  const fecharPainel = (devolverFoco = true) => {
+    setPainelAberto(false);
+    if (devolverFoco) botaoPainel.current?.focus();
+  };
+  const irParaVersiculo = (versiculo: number) => {
+    const alvo = exibido?.capitulo.versiculo(versiculo)?.referencia;
+    if (!alvo) return;
+    if (!lateral) fecharPainel(false);
+    void navigate(caminhoLeitura(alvo), { replace: true });
+    const el = document.getElementById(`v${versiculo}`);
+    if (el && duasPaginas) livroAberto.revelar(el);
+    else el?.scrollIntoView?.({ block: 'center' });
+    document.getElementById(idBotaoVersiculo(versiculo))?.focus({ preventScroll: true });
+  };
   const algumaBarra = selecionado !== null || destaqueAtivo !== null || selecao !== null;
   const sobrepoeDestaque =
     selecao !== null && !!marcacoes?.destaques.some((d) => d.intervalo.sobrepoe(selecao));
+  const folgaInferior =
+    painelAberto && !lateral ? 'pb-[min(60dvh,32rem)]' : algumaBarra ? 'pb-28 sm:pb-28' : '';
 
   return (
     <>
@@ -333,51 +388,94 @@ function Leitura({
         >
           {sigla}
         </span>
+        <button
+          ref={botaoPainel}
+          type="button"
+          aria-label="Estudos do capítulo"
+          title="Estudos do capítulo"
+          aria-expanded={painelAberto}
+          aria-controls={painelAberto ? ID_PAINEL_CAPITULO : undefined}
+          onClick={() => (painelAberto ? fecharPainel() : setPainelAberto(true))}
+          className={`border-papel-borda hover:border-tinta-suave focus-visible:outline-primaria rounded-md border px-2 py-1.5 focus-visible:outline-2 ${painelAberto ? 'bg-stone-200' : 'bg-white'}`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="size-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M4 5h16v14H4zM14 5v14M16.5 9h1.5M16.5 12h1.5M16.5 15h1.5" />
+          </svg>
+        </button>
         <PainelLeitura />
       </BarraSuperior>
       <FaixaPlano leituras={leiturasDoPlano} />
 
       <main
-        className={`relative mx-auto max-w-5xl px-2 py-6 sm:px-4 sm:py-10 ${algumaBarra ? 'pb-28 sm:pb-28' : ''}`}
+        className={`relative mx-auto px-2 py-6 sm:px-4 sm:py-10 ${painelAoLado ? 'grid max-w-7xl grid-cols-[minmax(0,1fr)_20rem] items-start gap-6' : 'max-w-5xl'} ${folgaInferior}`}
         onTouchStart={toque.onTouchStart}
         onTouchEnd={toque.onTouchEnd}
         aria-busy={carregando}
       >
-        {erro ? (
-          <Mensagem titulo="Não foi possível abrir o capítulo">{erro.message}</Mensagem>
-        ) : exibido ? (
-          <PaginaPapel
-            aberto={exibido}
-            nomeVersao={nomeVersao}
-            favoritado={favoritado}
-            selecionado={selecionado}
-            onAcoesVersiculo={abrirOuFecharAcoes}
-            marcacoes={marcacoes ?? undefined}
-            destaqueAtivo={destaqueAtivo?.id ?? null}
-            onTocarDestaque={abrirDestaque}
-            onEditarNota={editarNota}
-            refTexto={refTexto}
-          />
-        ) : null}
+        <div className={painelAoLado || duasPaginas ? 'px-14' : undefined}>
+          {erro ? (
+            <Mensagem titulo="Não foi possível abrir o capítulo">{erro.message}</Mensagem>
+          ) : exibido ? (
+            <PaginaPapel
+              aberto={exibido}
+              nomeVersao={nomeVersao}
+              favoritado={favoritado}
+              selecionado={selecionado}
+              onAcoesVersiculo={abrirOuFecharAcoes}
+              marcacoes={marcacoes ?? undefined}
+              destaqueAtivo={destaqueAtivo?.id ?? null}
+              onTocarDestaque={abrirDestaque}
+              onEditarNota={editarNota}
+              refTexto={refTexto}
+              livroAberto={duasPaginas ? livroAberto : null}
+              refColunas={refColunas}
+            />
+          ) : null}
 
-        {exibido && (
-          <nav
-            aria-label="Capítulos"
-            className="mx-auto mt-6 flex max-w-2xl justify-between gap-2 font-sans text-sm lg:pointer-events-none lg:fixed lg:inset-x-0 lg:top-1/2 lg:mt-0 lg:max-w-5xl lg:-translate-y-1/2 lg:px-4"
-          >
-            <BotaoCapitulo
-              destino={exibido.anterior}
-              onClick={irAnterior}
-              rotulo="Capítulo anterior"
-              simbolo="‹"
-            />
-            <BotaoCapitulo
-              destino={exibido.proximo}
-              onClick={irProximo}
-              rotulo="Próximo capítulo"
-              simbolo="›"
-            />
-          </nav>
+          {exibido && (
+            <nav
+              aria-label="Capítulos"
+              className={`mx-auto mt-6 flex max-w-2xl justify-between gap-2 font-sans text-sm lg:pointer-events-none lg:fixed lg:inset-x-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:px-4 ${painelAoLado ? 'lg:max-w-7xl lg:pr-[calc(1rem+20rem+1.5rem)]' : 'lg:max-w-5xl'}`}
+            >
+              <BotaoCapitulo
+                destino={voltarPagina ? null : exibido.anterior}
+                onClick={anterior}
+                rotulo={voltarPagina ? 'Páginas anteriores' : 'Capítulo anterior'}
+                simbolo="‹"
+              />
+              <BotaoCapitulo
+                destino={avancarPagina ? null : exibido.proximo}
+                onClick={proximo}
+                rotulo={avancarPagina ? 'Próximas páginas' : 'Próximo capítulo'}
+                simbolo="›"
+              />
+            </nav>
+          )}
+          {exibido && duasPaginas && (
+            <p aria-live="polite" className="text-tinta-suave mt-3 text-center font-sans text-xs">
+              {rotuloPaginas(livroAberto.par, livroAberto.paginas)}
+            </p>
+          )}
+        </div>
+
+        {painelAberto && exibido && (
+          <PainelCapitulo
+            capitulo={exibido.capitulo}
+            livro={exibido.livro}
+            marcacoes={marcacoes ?? null}
+            onIrPara={irParaVersiculo}
+            onEditarNota={editarNota}
+            onFechar={() => fecharPainel()}
+          />
         )}
 
         {exibido && selecao !== null ? (
@@ -455,6 +553,15 @@ interface EditorAberto {
 type BarraAberta =
   | { tipo: 'versiculo'; capitulo: string; versiculo: number }
   | { tipo: 'destaque'; capitulo: string; id: DestaqueId };
+
+/** BL-04 — "Páginas 3–4 de 9", ou "Página 9 de 9" quando a última fica sozinha. */
+function rotuloPaginas(par: number, paginas: number): string {
+  const primeira = 2 * par + 1;
+  const ultima = Math.min(primeira + 1, paginas);
+  return primeira === ultima
+    ? `Página ${primeira} de ${paginas}`
+    : `Páginas ${primeira}–${ultima} de ${paginas}`;
+}
 
 /** "João 3:16" ou "João 3:16–17". */
 function rotuloDestaque(d: Destaque, nomeLivro: string): string {
