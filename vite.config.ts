@@ -16,7 +16,7 @@ const { version } = JSON.parse(
 };
 
 /** Versões locais presentes em `public/dados/<SIGLA>/` (ignoradas no git — ADR 0007). */
-const CANDIDATAS_LOCAIS = ['ARC'] as const;
+const CANDIDATAS_LOCAIS = ['ARC', 'ARA'] as const;
 const versoesLocais = CANDIDATAS_LOCAIS.filter((sigla) =>
   DADOS_CANON.every(([codigo]) =>
     existsSync(new URL(`./public/dados/${sigla}/${codigo}.json`, import.meta.url)),
@@ -88,7 +88,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
-        globIgnores: ['dados/ARC/**'],
+        globIgnores: ['dados/ARC/**', 'dados/ARA/**'],
       },
     }),
   ],

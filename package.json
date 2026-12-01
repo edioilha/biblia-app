@@ -22,6 +22,7 @@
     "test:e2e": "playwright test",
     "dados:blivre": "node scripts/dados/preparar-blivre.ts",
     "dados:arc": "node scripts/dados/preparar-arc.ts",
+    "dados:ara": "node scripts/dados/preparar-arc.ts --sigla=ARA",
     "prepare": "husky"
   },
   "lint-staged": {

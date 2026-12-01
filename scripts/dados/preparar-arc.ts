@@ -1,11 +1,12 @@
 /**
- * Adapta um arquivo JSON da ARC no formato `[{ abbrev, name, chapters: string[][] }]`
- * para o formato embarcado do app (`public/dados/ARC/<LIVRO>.json`, `formato: 1`).
+ * Adapta um arquivo JSON no formato `[{ abbrev, name, chapters: string[][] }]` (ARC, ARA…)
+ * para o formato embarcado do app (`public/dados/<SIGLA>/<LIVRO>.json`, `formato: 1`).
  *
  *   npm run dados:arc -- /caminho/para/ARC.json
+ *   npm run dados:ara -- /caminho/para/ARA.json
  *
  * Preserva o texto original de cada versículo sem qualquer alteração.
- * A pasta `public/dados/ARC/` fica no `.gitignore` (uso local — ADR 0007).
+ * As pastas `public/dados/ARC/` e `public/dados/ARA/` ficam no `.gitignore` (uso local — ADR 0007).
  */
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -18,8 +19,7 @@ import {
   type VersiculoEmbarcado,
 } from '../../src/infraestrutura/fontes/normalizar.ts';
 
-const SIGLA = 'ARC';
-const SAIDA = join(import.meta.dirname, '../../public/dados', SIGLA);
+const DIR_DADOS = join(import.meta.dirname, '../../public/dados');
 
 export interface LivroArcOrigem {
   readonly abbrev: string;
@@ -78,18 +78,27 @@ export function converterArc(origem: unknown): LivroEmbarcado[] {
 }
 
 async function main() {
-  const arquivo = process.argv[2];
+  const args = process.argv.slice(2);
+  const flagSigla = args.find((a) => a.startsWith('--sigla='));
+  const sigla = (flagSigla ? flagSigla.slice('--sigla='.length) : 'ARC').trim().toUpperCase();
+  const arquivo = args.find((a) => !a.startsWith('--'));
   if (!arquivo) {
-    throw new Error('Informe o caminho do ARC.json. Ex.: npm run dados:arc -- /caminho/ARC.json');
+    throw new Error(
+      `Informe o caminho do arquivo JSON. Ex.: npm run dados:${sigla.toLowerCase()} -- /caminho/${sigla}.json`,
+    );
+  }
+  if (!/^[A-Z][A-Z0-9]{1,15}$/u.test(sigla)) {
+    throw new Error(`Sigla inválida: "${sigla}".`);
   }
 
+  const saida = join(DIR_DADOS, sigla);
   const bruto = (await readFile(arquivo, 'utf-8')).replace(/^\uFEFF/u, '');
   const livros = converterArc(JSON.parse(bruto) as unknown);
 
-  await rm(SAIDA, { recursive: true, force: true });
-  await mkdir(SAIDA, { recursive: true });
+  await rm(saida, { recursive: true, force: true });
+  await mkdir(saida, { recursive: true });
   for (const livro of livros) {
-    await writeFile(join(SAIDA, `${livro.livro}.json`), JSON.stringify(livro) + '\n');
+    await writeFile(join(saida, `${livro.livro}.json`), JSON.stringify(livro) + '\n');
   }
 
   const capitulos = livros.reduce((soma, l) => soma + l.capitulos.length, 0);
@@ -98,7 +107,7 @@ async function main() {
     0,
   );
   console.log(
-    `✔ ${livros.length} livros · ${capitulos} capítulos · ${versiculos} versículos → ${SAIDA}`,
+    `✔ ${sigla}: ${livros.length} livros · ${capitulos} capítulos · ${versiculos} versículos → ${saida}`,
   );
 }
 
