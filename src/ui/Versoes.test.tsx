@@ -120,4 +120,63 @@ describe('Versões (UC09/UC10)', () => {
     expect(prefs.atual?.versaoAtiva).toBe('BLIVRE');
     expect(await texto.possuiVersao(TB)).toBe(false);
   });
+
+  it('importa uma tradução a partir de arquivo JSON, lê nela e remove depois (BL-15)', async () => {
+    const user = userEvent.setup();
+    const canon = new Canon();
+    const conteudo = JSON.stringify(
+      canon.livros().map((l) => ({
+        abbrev: l.abreviacao,
+        name: l.nome,
+        chapters: Array.from({ length: l.totalCapitulos }, (_, c) => [
+          `[ARC] ${l.codigo.valor} ${c + 1}:1`,
+        ]),
+      })),
+    );
+    renderizarApp({ rota: '/versoes' });
+    await screen.findByRole('radio', { name: /BLIVRE · Bíblia Livre/ });
+
+    const input = screen.getByLabelText('Arquivo de tradução');
+    const arquivo = new File([conteudo], 'ARC.json', { type: 'application/json' });
+    await user.upload(input, arquivo);
+
+    const dialogo = await screen.findByRole('dialog', { name: 'Importar tradução' });
+    expect(within(dialogo).getByLabelText('Sigla')).toHaveValue('ARC');
+    expect(within(dialogo).getByLabelText('Nome da tradução')).toHaveValue(
+      'Almeida Revista e Corrigida',
+    );
+    await user.click(within(dialogo).getByRole('button', { name: 'Importar' }));
+
+    const radioArc = await screen.findByRole('radio', {
+      name: /ARC · Almeida Revista e Corrigida/,
+    });
+    await user.click(radioArc);
+    await user.click(screen.getByRole('link', { name: 'Ler' }));
+    expect(await screen.findByText(/\[ARC\] GEN 1:1/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Versões' }));
+    await user.click(
+      await screen.findByRole('button', { name: 'Remover Almeida Revista e Corrigida' }),
+    );
+    const confirmacao = screen.getByRole('dialog', {
+      name: 'Remover Almeida Revista e Corrigida?',
+    });
+    await user.click(within(confirmacao).getByRole('button', { name: 'Remover versão' }));
+    expect(await screen.findByText('Almeida Revista e Corrigida removida.')).toBeInTheDocument();
+  });
+
+  it('mostra erro claro ao enviar um arquivo de tradução inválido (BL-15/BL-16)', async () => {
+    const user = userEvent.setup();
+    renderizarApp({ rota: '/versoes' });
+    await screen.findByRole('radio', { name: /BLIVRE · Bíblia Livre/ });
+
+    const input = screen.getByLabelText('Arquivo de tradução');
+    await user.upload(
+      input,
+      new File(['{invalido'], 'quebrado.json', { type: 'application/json' }),
+    );
+
+    const dialogo = await screen.findByRole('dialog', { name: 'Não foi possível importar' });
+    expect(within(dialogo).getByRole('alert')).toHaveTextContent('não é um JSON válido');
+  });
 });

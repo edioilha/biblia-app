@@ -1,5 +1,8 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { DADOS_CANON } from '../../src/dominio/biblia/dados-canon';
 import { BIBLIA_DATA, simularBibliaData } from './biblia-data';
 
 async function abrirVersoes(page: Page) {
@@ -83,5 +86,56 @@ test.describe('Versões (UC09/UC10)', () => {
 
     const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
     expect(resultado.violations).toEqual([]);
+  });
+
+  test('importa uma tradução de arquivo JSON do leitor, lê, persiste após recarregar e remove (BL-15)', async ({
+    page,
+  }) => {
+    const dadosBlivre = join(import.meta.dirname, '../../public/dados/BLIVRE');
+    const livros = await Promise.all(
+      DADOS_CANON.map(async ([codigo, nome, abbrev]) => {
+        const embarcado = JSON.parse(
+          await readFile(join(dadosBlivre, `${codigo}.json`), 'utf-8'),
+        ) as { capitulos: [number, string][][] };
+        return {
+          abbrev,
+          name: nome,
+          chapters: embarcado.capitulos.map((cap) => cap.map(([, texto]) => `[LOCAL] ${texto}`)),
+        };
+      }),
+    );
+
+    await abrirVersoes(page);
+    await page.getByLabel('Arquivo de tradução').setInputFiles({
+      name: 'LOCAL.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(livros), 'utf-8'),
+    });
+
+    const dialogo = page.getByRole('dialog', { name: 'Importar tradução' });
+    await expect(dialogo).toBeVisible();
+    await expect(dialogo.getByLabel('Sigla')).toHaveValue('LOCAL');
+    await dialogo.getByLabel('Nome da tradução').fill('Tradução Local');
+    await dialogo.getByRole('button', { name: 'Importar' }).click();
+
+    const radio = page.getByRole('radio', { name: /LOCAL · Tradução Local/ });
+    await expect(radio).toBeVisible({ timeout: 30_000 });
+    await radio.check();
+
+    await page.getByRole('link', { name: 'Ler' }).click();
+    await expect(page.locator('#v1')).toContainText('[LOCAL] No princípio');
+
+    // Persiste no IndexedDB ao recarregar.
+    await page.reload();
+    await expect(page.locator('#v1')).toContainText('[LOCAL] No princípio', { timeout: 30_000 });
+
+    await page.getByRole('link', { name: 'Versões' }).click();
+    await page.getByRole('button', { name: 'Remover Tradução Local' }).click();
+    await page
+      .getByRole('dialog', { name: 'Remover Tradução Local?' })
+      .getByRole('button', { name: 'Remover versão' })
+      .click();
+    await expect(radio).toBeHidden();
+    await expect(page.getByRole('radio', { name: /BLIVRE · Bíblia Livre/ })).toBeChecked();
   });
 });

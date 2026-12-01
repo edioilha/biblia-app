@@ -1,5 +1,9 @@
-import type { LivroImportado, TextoBiblicoRepository } from '../../aplicacao/portas';
-import { Capitulo, type Canon, type Referencia, type VersaoId } from '../../dominio/biblia';
+import type {
+  LivroImportado,
+  MetadadosVersaoImportada,
+  TextoBiblicoRepository,
+} from '../../aplicacao/portas';
+import { Capitulo, VersaoId, type Canon, type Referencia } from '../../dominio/biblia';
 import type { BancoApp, CapituloRegistro } from './BancoApp';
 
 export class DexieTextoBiblicoRepository implements TextoBiblicoRepository {
@@ -22,7 +26,18 @@ export class DexieTextoBiblicoRepository implements TextoBiblicoRepository {
     return (await this.db.versoes.toCollection().primaryKeys()) as VersaoId[];
   }
 
-  async importar(versao: VersaoId, livros: readonly LivroImportado[]): Promise<void> {
+  async versoesImportadas(): Promise<MetadadosVersaoImportada[]> {
+    const registros = await this.db.versoes.toArray();
+    return registros
+      .filter((r): r is typeof r & { nome: string } => typeof r.nome === 'string' && r.nome !== '')
+      .map((r) => ({ id: VersaoId.de(r.versaoId), nome: r.nome }));
+  }
+
+  async importar(
+    versao: VersaoId,
+    livros: readonly LivroImportado[],
+    metadados?: { readonly nome: string },
+  ): Promise<void> {
     const registros: CapituloRegistro[] = livros.flatMap((l) =>
       l.capitulos.map((versiculos, i) => ({
         versaoId: versao,
@@ -36,7 +51,11 @@ export class DexieTextoBiblicoRepository implements TextoBiblicoRepository {
     await this.db.transaction('rw', this.db.capitulos, this.db.versoes, async () => {
       await this.db.capitulos.where('versaoId').equals(versao).delete();
       await this.db.capitulos.bulkPut(registros);
-      await this.db.versoes.put({ versaoId: versao, importadaEm: new Date() });
+      await this.db.versoes.put({
+        versaoId: versao,
+        importadaEm: new Date(),
+        ...(metadados ? { nome: metadados.nome } : {}),
+      });
     });
   }
 

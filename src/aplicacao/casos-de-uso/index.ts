@@ -12,16 +12,23 @@ export { ObterPosicaoInicial } from './ObterPosicaoInicial';
 export { PrepararVersaoPadrao, type ProgressoPreparacao } from './PrepararVersaoPadrao';
 export { VersaoCorrompidaError } from './carregarVersao';
 export {
+  ArquivoVersaoInvalidoError,
+  ImportarVersaoArquivo,
   InstalarVersao,
   ListarVersoes,
+  MENSAGEM_VERSAO_GRANDE,
   ObterVersaoAtiva,
   RemoverVersao,
+  TAMANHO_MAXIMO_VERSAO,
   TrocarVersao,
   VersaoForaDoCatalogoError,
+  VersaoJaExistenteError,
   VersaoNaoInstaladaError,
   VersaoNaoRemovivelError,
+  type EntradaImportacaoVersao,
   type EtapaInstalacao,
   type ItemVersao,
+  type PreviaVersaoArquivo,
   type ProgressoInstalacao,
 } from './versoes';
 export { BuscarTexto } from './BuscarTexto';

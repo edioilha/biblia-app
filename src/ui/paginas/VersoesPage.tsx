@@ -3,6 +3,7 @@ import type { ItemVersao, ProgressoInstalacao } from '../../aplicacao/casos-de-u
 import type { Versao } from '../../dominio/biblia';
 import { BarraSuperior } from '../componentes/BarraSuperior';
 import { DialogoConfirmacao } from '../componentes/DialogoConfirmacao';
+import { ImportarVersao } from '../componentes/ImportarVersao';
 import { useInstalacoes, type EstadoInstalacao } from '../contexto/Instalacoes';
 import { useEditarVersoes, useListaVersoes } from '../hooks/useVersoes';
 
@@ -66,9 +67,12 @@ export function VersoesPage() {
     <>
       <BarraSuperior />
       <main className="mx-auto max-w-3xl px-4 py-6 font-sans sm:py-8">
-        <h1 ref={titulo} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
-          Versões
-        </h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 ref={titulo} tabIndex={-1} className="text-xl font-semibold focus:outline-none">
+            Versões
+          </h1>
+          <ImportarVersao onAviso={setAviso} />
+        </div>
         <p aria-live="polite" className="sr-only">
           {aviso}
         </p>

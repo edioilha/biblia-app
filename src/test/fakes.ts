@@ -8,6 +8,7 @@ import type {
   GeradorId,
   InscricaoRepository,
   LivroImportado,
+  MetadadosVersaoImportada,
   PreferenciasRepository,
   Relogio,
   TextoBiblicoRepository,
@@ -28,6 +29,7 @@ import type { AlteracoesImportacao, DadosDoLeitor } from '../dominio/backup';
 
 export class TextoBiblicoEmMemoria implements TextoBiblicoRepository {
   readonly versoes = new Map<VersaoId, Map<string, LivroImportado>>();
+  readonly importadas = new Map<VersaoId, MetadadosVersaoImportada>();
   constructor(private readonly canon = new Canon()) {}
 
   async obterCapitulo(versao: VersaoId, ref: Referencia): Promise<Capitulo | null> {
@@ -44,12 +46,23 @@ export class TextoBiblicoEmMemoria implements TextoBiblicoRepository {
     return [...this.versoes.keys()];
   }
 
-  async importar(versao: VersaoId, livros: readonly LivroImportado[]): Promise<void> {
+  async versoesImportadas(): Promise<MetadadosVersaoImportada[]> {
+    return [...this.importadas.values()];
+  }
+
+  async importar(
+    versao: VersaoId,
+    livros: readonly LivroImportado[],
+    metadados?: { readonly nome: string },
+  ): Promise<void> {
     this.versoes.set(versao, new Map(livros.map((l) => [l.livro.valor, l])));
+    if (metadados) this.importadas.set(versao, { id: versao, nome: metadados.nome });
+    else this.importadas.delete(versao);
   }
 
   async removerVersao(versao: VersaoId): Promise<void> {
     this.versoes.delete(versao);
+    this.importadas.delete(versao);
   }
 }
 
