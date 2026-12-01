@@ -18,6 +18,16 @@ describe('FonteEstatica', () => {
     expect(livro.capitulos).toEqual([[[1, 'Judas, servo']]]);
   });
 
+  it('repassa o sinal de cancelamento ao fetch quando informado', async () => {
+    const buscar = vi.fn<typeof fetch>(async () =>
+      resposta({ formato: 1, livro: 'JUD', capitulos: [[[1, 'Judas, servo']]] }),
+    );
+    const controle = new AbortController();
+    await new FonteEstatica('/', buscar).carregarLivro(blivre, judas, controle.signal);
+
+    expect(buscar).toHaveBeenCalledWith('/dados/BLIVRE/JUD.json', { signal: controle.signal });
+  });
+
   it('falha com HTTP de erro ou formato não suportado', async () => {
     const http404 = new FonteEstatica('/', async () => resposta({}, 404));
     await expect(http404.carregarLivro(blivre, judas)).rejects.toThrow(FonteIndisponivelError);

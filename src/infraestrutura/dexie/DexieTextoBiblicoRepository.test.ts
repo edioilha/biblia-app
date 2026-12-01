@@ -68,4 +68,19 @@ describe('DexieTextoBiblicoRepository', () => {
 
     await repo.removerVersao(tb); // sem a versão, não faz nada
   });
+
+  it('persiste e remove metadados de versões importadas pelo leitor (BL-15)', async () => {
+    const arc = VersaoId.de('ARC');
+    await repo.importar(blivre, [livroSintetico(canon, 'JUD')]);
+    await repo.importar(arc, [livroSintetico(canon, 'JHN')], {
+      nome: 'Almeida Revista e Corrigida',
+    });
+
+    expect(await repo.versoesImportadas()).toEqual([
+      { id: arc, nome: 'Almeida Revista e Corrigida' },
+    ]);
+
+    await repo.removerVersao(arc);
+    expect(await repo.versoesImportadas()).toEqual([]);
+  });
 });

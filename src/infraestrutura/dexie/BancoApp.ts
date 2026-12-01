@@ -14,6 +14,8 @@ export interface CapituloRegistro {
 export interface VersaoRegistro {
   versaoId: string;
   importadaEm: Date;
+  /** BL-15: presente apenas em versões importadas de arquivo pelo leitor. */
+  nome?: string;
 }
 
 /** Registro único (id = "usuario"). Referências gravadas como chave ("JHN.3"). */

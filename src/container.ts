@@ -16,6 +16,7 @@ import {
   EncerrarPlano,
   ExportarDados,
   ImportarDados,
+  ImportarVersaoArquivo,
   IniciarPlano,
   MarcarDiaPlano,
   ObterLeiturasDoCapitulo,
@@ -36,7 +37,7 @@ import {
   RemoverDestaque,
   RemoverFavorito,
 } from './aplicacao/casos-de-uso';
-import { Canon } from './dominio/biblia';
+import { Canon, VersaoId } from './dominio/biblia';
 import { BackupJson } from './infraestrutura/backup';
 import {
   BancoApp,
@@ -49,15 +50,21 @@ import {
   DexieTextoBiblicoRepository,
 } from './infraestrutura/dexie';
 import { ServicoBuscaWorker } from './infraestrutura/busca';
-import { FonteBibliaData, FonteEstatica } from './infraestrutura/fontes';
+import {
+  FonteBibliaData,
+  FonteComposta,
+  FonteEstatica,
+  LeitorVersaoJson,
+} from './infraestrutura/fontes';
 import { PlanosPreDefinidos } from './infraestrutura/planos';
 import { GeradorUuidV7, RelogioSistema } from './infraestrutura/sistema';
 import { VersoesDisponiveis } from './infraestrutura/versoes';
 import type { Dependencias } from './ui/contexto/Dependencias';
 
 const canon = new Canon();
-// ADR 0007: BLIVRE embarcada (RF07.1); TB e ALM1911 instaláveis (UC09).
-const catalogo = new VersoesDisponiveis();
+const versoesLocais = typeof __VERSOES_LOCAIS__ !== 'undefined' ? __VERSOES_LOCAIS__ : [];
+// ADR 0007: BLIVRE embarcada (RF07.1); TB e ALM1911 instaláveis (UC09); locais só se existirem em disco.
+const catalogo = new VersoesDisponiveis(versoesLocais);
 const padrao = catalogo.padrao();
 const db = new BancoApp();
 const texto = new DexieTextoBiblicoRepository(db, canon);
@@ -70,7 +77,10 @@ const planos = new PlanosPreDefinidos(canon);
 const relogio = new RelogioSistema();
 const gerador = new GeradorUuidV7();
 const fonte = new FonteEstatica(import.meta.env.BASE_URL);
-const fonteInstalacao = new FonteBibliaData(canon);
+const fonteInstalacao = new FonteComposta(
+  new FonteBibliaData(canon),
+  new Map(versoesLocais.map((sigla) => [VersaoId.de(sigla), fonte] as const)),
+);
 // ADR 0005: índice e consultas num Web Worker (criado na primeira chamada).
 const busca = new ServicoBuscaWorker(
   canon,
@@ -81,7 +91,8 @@ const busca = new ServicoBuscaWorker(
     }),
 );
 
-const versaoAtiva = new ObterVersaoAtiva(catalogo, preferencias);
+const versaoAtiva = new ObterVersaoAtiva(catalogo, preferencias, texto);
+const leitorVersao = new LeitorVersaoJson(canon);
 // UC11: o arquivo de backup guarda os mesmos registros do banco.
 const dadosLeitor = new DexieDadosLeitor(db, canon);
 const formatoBackup = new BackupJson(canon);
@@ -113,6 +124,7 @@ export const dependencias: Dependencias = {
   obterVersaoAtiva: versaoAtiva,
   listarVersoes: new ListarVersoes(catalogo, texto, versaoAtiva),
   instalarVersao: new InstalarVersao(canon, catalogo, fonteInstalacao, texto, busca),
+  importarVersaoArquivo: new ImportarVersaoArquivo(canon, catalogo, leitorVersao, texto, busca),
   trocarVersao: new TrocarVersao(canon, catalogo, texto, preferencias),
   removerVersao: new RemoverVersao(catalogo, texto, preferencias, busca),
   exportarDados: new ExportarDados(dadosLeitor, formatoBackup, relogio),

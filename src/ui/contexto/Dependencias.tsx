@@ -11,6 +11,7 @@ import type {
   EncerrarPlano,
   ExportarDados,
   ImportarDados,
+  ImportarVersaoArquivo,
   IniciarPlano,
   MarcarDiaPlano,
   ObterLeiturasDoCapitulo,
@@ -61,6 +62,7 @@ export interface Dependencias {
   readonly obterVersaoAtiva: ObterVersaoAtiva;
   readonly listarVersoes: ListarVersoes;
   readonly instalarVersao: InstalarVersao;
+  readonly importarVersaoArquivo: ImportarVersaoArquivo;
   readonly trocarVersao: TrocarVersao;
   readonly removerVersao: RemoverVersao;
   readonly exportarDados: ExportarDados;

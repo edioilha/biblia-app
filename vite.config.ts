@@ -1,10 +1,11 @@
 /// <reference types="vitest/config" />
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { DADOS_CANON } from './src/dominio/biblia/dados-canon.ts';
 
 // GitHub Pages publica em https://edioilha.github.io/biblia-app/ (ADR 0008)
 const base = '/biblia-app/';
@@ -13,6 +14,14 @@ const { version } = JSON.parse(
 ) as {
   version: string;
 };
+
+/** Versões locais presentes em `public/dados/<SIGLA>/` (ignoradas no git — ADR 0007). */
+const CANDIDATAS_LOCAIS = ['ARC'] as const;
+const versoesLocais = CANDIDATAS_LOCAIS.filter((sigla) =>
+  DADOS_CANON.every(([codigo]) =>
+    existsSync(new URL(`./public/dados/${sigla}/${codigo}.json`, import.meta.url)),
+  ),
+);
 
 /**
  * BL-16 — Content-Security-Policy (por `<meta>`: o GitHub Pages não deixa definir cabeçalhos).
@@ -50,7 +59,10 @@ function contentSecurityPolicy(): Plugin {
 
 export default defineConfig({
   base,
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __VERSOES_LOCAIS__: JSON.stringify(versoesLocais),
+  },
   plugins: [
     contentSecurityPolicy(),
     react(),
@@ -76,6 +88,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,woff2,json}'],
+        globIgnores: ['dados/ARC/**'],
       },
     }),
   ],

@@ -13,6 +13,7 @@ import {
   EncerrarPlano,
   ExportarDados,
   ImportarDados,
+  ImportarVersaoArquivo,
   IniciarPlano,
   MarcarDiaPlano,
   ObterLeiturasDoCapitulo,
@@ -55,6 +56,7 @@ import { BuscaEmMemoria } from './busca';
 import { PlanosPreDefinidos } from '../infraestrutura/planos';
 import { VersoesDisponiveis } from '../infraestrutura/versoes';
 import { BackupJson } from '../infraestrutura/backup';
+import { LeitorVersaoJson } from '../infraestrutura/fontes';
 
 interface Opcoes {
   rota?: string;
@@ -90,7 +92,8 @@ export function renderizarApp({
   const prefs = new PreferenciasEmMemoria(preferencias);
   const planos = new PlanosPreDefinidos(canon);
   const gerador = new GeradorIdSequencial();
-  const versaoAtiva = new ObterVersaoAtiva(catalogo, prefs);
+  const versaoAtiva = new ObterVersaoAtiva(catalogo, prefs, texto);
+  const leitorVersao = new LeitorVersaoJson(canon);
   const dadosLeitor = new DadosLeitorEmMemoria(favoritos, destaques, anotacoes, inscricoes);
   const formatoBackup = new BackupJson(canon);
   const instalacao = fonteInstalacao ?? new FonteSintetica(canon, { prefixo: true });
@@ -126,6 +129,7 @@ export function renderizarApp({
     obterVersaoAtiva: versaoAtiva,
     listarVersoes: new ListarVersoes(catalogo, texto, versaoAtiva),
     instalarVersao: new InstalarVersao(canon, catalogo, instalacao, texto, busca),
+    importarVersaoArquivo: new ImportarVersaoArquivo(canon, catalogo, leitorVersao, texto, busca),
     trocarVersao: new TrocarVersao(canon, catalogo, texto, prefs),
     removerVersao: new RemoverVersao(catalogo, texto, prefs, busca),
     exportarDados: new ExportarDados(dadosLeitor, formatoBackup, relogio),

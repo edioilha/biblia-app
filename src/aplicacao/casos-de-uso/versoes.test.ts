@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { Canon, Referencia, VersaoId } from '../../dominio/biblia';
 import { Preferencias } from '../../dominio/preferencias';
 import { VersoesDisponiveis } from '../../infraestrutura/versoes';
+import { LeitorVersaoJson } from '../../infraestrutura/fontes';
 import { BuscaEmMemoria } from '../../test/busca';
 import {
   FonteSintetica,
@@ -11,12 +12,16 @@ import {
 } from '../../test/fakes';
 import { VersaoCorrompidaError } from './carregarVersao';
 import {
+  ArquivoVersaoInvalidoError,
+  ImportarVersaoArquivo,
   InstalarVersao,
   ListarVersoes,
   ObterVersaoAtiva,
   RemoverVersao,
+  TAMANHO_MAXIMO_VERSAO,
   TrocarVersao,
   VersaoForaDoCatalogoError,
+  VersaoJaExistenteError,
   VersaoNaoInstaladaError,
   VersaoNaoRemovivelError,
   type ProgressoInstalacao,
@@ -199,5 +204,79 @@ describe('RemoverVersao (RF07.5)', () => {
   it('a versão padrão não pode ser removida', async () => {
     await expect(remover().executar(BLIVRE)).rejects.toThrow(VersaoNaoRemovivelError);
     expect(await texto.possuiVersao(BLIVRE)).toBe(true);
+  });
+});
+
+describe('ImportarVersaoArquivo (BL-15)', () => {
+  const leitor = new LeitorVersaoJson(canon);
+  const importar = () => new ImportarVersaoArquivo(canon, catalogo, leitor, texto, busca);
+  const jsonValido = () =>
+    JSON.stringify(
+      canon.livros().map((l) => ({
+        abbrev: l.abreviacao,
+        name: l.nome,
+        chapters: Array.from({ length: l.totalCapitulos }, (_, c) => [
+          `ARC ${l.codigo.valor} ${c + 1}:1`,
+        ]),
+      })),
+    );
+
+  it('analisa, importa, lista, ativa e remove uma tradução de arquivo local', async () => {
+    const conteudo = jsonValido();
+    const previa = importar().analisar(conteudo);
+    expect(previa).toEqual({ totalLivros: 66, totalCapitulos: 1189, totalVersiculos: 1189 });
+
+    const versao = await importar().executar({
+      sigla: 'arc',
+      nome: 'Almeida Revista e Corrigida',
+      conteudo,
+    });
+    expect(versao.id).toBe('ARC');
+    expect(versao.removivel).toBe(true);
+    expect(await texto.possuiVersao(versao.id)).toBe(true);
+    expect(busca.preparadas).toEqual([versao.id]);
+
+    const versaoAtiva = new ObterVersaoAtiva(catalogo, prefs, texto);
+    await new TrocarVersao(canon, catalogo, texto, prefs).executar(versao.id);
+    expect((await versaoAtiva.executar()).id).toBe('ARC');
+
+    const lista = await new ListarVersoes(catalogo, texto, versaoAtiva).executar();
+    expect(lista.find((i) => i.versao.id === 'ARC')).toMatchObject({
+      instalada: true,
+      ativa: true,
+    });
+
+    await new RemoverVersao(catalogo, texto, prefs, busca).executar(versao.id);
+    expect(await texto.possuiVersao(versao.id)).toBe(false);
+    expect((await versaoAtiva.executar()).id).toBe(BLIVRE);
+  });
+
+  it('rejeita arquivo grande demais, nome vazio, sigla já usada e desfaz se a indexação falhar', async () => {
+    const gigante = 'x'.repeat(TAMANHO_MAXIMO_VERSAO + 1);
+    expect(() => importar().analisar(gigante)).toThrow(ArquivoVersaoInvalidoError);
+
+    const conteudo = jsonValido();
+    await expect(importar().executar({ sigla: 'ARC', nome: '   ', conteudo })).rejects.toThrow(
+      ArquivoVersaoInvalidoError,
+    );
+    await expect(importar().executar({ sigla: 'BLIVRE', nome: 'Outra', conteudo })).rejects.toThrow(
+      VersaoJaExistenteError,
+    );
+
+    await importar().executar({ sigla: 'ARC', nome: 'ARC', conteudo });
+    await expect(importar().executar({ sigla: 'ARC', nome: 'ARC 2', conteudo })).rejects.toThrow(
+      VersaoJaExistenteError,
+    );
+
+    const buscaFalha = new BuscaEmMemoria();
+    buscaFalha.preparar = async () => {
+      throw new Error('falha busca');
+    };
+    const ucFalha = new ImportarVersaoArquivo(canon, catalogo, leitor, texto, buscaFalha);
+    await expect(ucFalha.executar({ sigla: 'NVI', nome: 'NVI', conteudo })).rejects.toThrow(
+      'falha busca',
+    );
+    expect(await texto.possuiVersao(VersaoId.de('NVI'))).toBe(false);
+    expect(buscaFalha.descartadas).toEqual([VersaoId.de('NVI')]);
   });
 });

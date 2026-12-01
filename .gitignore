@@ -36,3 +36,6 @@ __pycache__/
 
 # Testes / build
 dev-dist/
+
+# Traduções locais (não versionadas — ADR 0007)
+public/dados/ARC/

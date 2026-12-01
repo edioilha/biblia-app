@@ -22,9 +22,13 @@ export class FonteEstatica implements FonteVersao {
     private readonly buscar: typeof fetch = (...args) => fetch(...args),
   ) {}
 
-  async carregarLivro(versao: VersaoId, livro: CodigoLivro): Promise<LivroImportado> {
+  async carregarLivro(
+    versao: VersaoId,
+    livro: CodigoLivro,
+    sinal?: AbortSignal,
+  ): Promise<LivroImportado> {
     const url = `${this.baseUrl}dados/${versao}/${livro.valor}.json`;
-    const resposta = await this.buscar(url);
+    const resposta = await (sinal ? this.buscar(url, { signal: sinal }) : this.buscar(url));
     if (!resposta.ok) throw new FonteIndisponivelError(`${url}: HTTP ${resposta.status}`);
 
     const dados = (await resposta.json()) as LivroEmbarcado;
