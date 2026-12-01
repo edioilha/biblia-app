@@ -39,6 +39,16 @@ const VERSOES_LOCAIS: Readonly<Record<string, Versao>> = {
     'arquivo local',
     4,
   ),
+  ARA: new Versao(
+    VersaoId.de('ARA'),
+    'Almeida Revista e Atualizada',
+    1993,
+    'Uso local',
+    '',
+    false,
+    'arquivo local',
+    4,
+  ),
 };
 
 /**

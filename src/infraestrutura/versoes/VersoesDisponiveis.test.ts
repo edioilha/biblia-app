@@ -17,10 +17,11 @@ describe('VersoesDisponiveis (ADR 0007)', () => {
   });
 
   it('inclui versões locais conhecidas quando informadas e ignora desconhecidas', () => {
-    const comLocal = new VersoesDisponiveis(['ARC', 'DESCONHECIDA']);
-    expect(comLocal.todas().map((v) => v.id)).toEqual(['BLIVRE', 'TB', 'ALM1911', 'ARC']);
+    const comLocal = new VersoesDisponiveis(['ARC', 'ARA', 'DESCONHECIDA']);
+    expect(comLocal.todas().map((v) => v.id)).toEqual(['BLIVRE', 'TB', 'ALM1911', 'ARC', 'ARA']);
     const arc = comLocal.porId(VersaoId.de('ARC'));
     expect(arc?.nome).toBe('Almeida Revista e Corrigida');
     expect(arc?.removivel).toBe(true);
+    expect(comLocal.porId(VersaoId.de('ARA'))?.nome).toBe('Almeida Revista e Atualizada');
   });
 });
