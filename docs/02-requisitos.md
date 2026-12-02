@@ -94,12 +94,24 @@
 
 | ID | Requisito | Prior. |
 |---|---|---|
-| RF09.1 | Tela única com abas **Favoritos**, **Destaques** e **Anotações** | M |
+| RF09.1 | Tela única com abas **Favoritos**, **Destaques** e **Anotações** (e **Coleções**, RF10) | M |
 | RF09.2 | Filtrar por texto (no versículo ou na nota) e por livro | M |
 | RF09.3 | Ordenar por ordem bíblica ou por data (mais recente) | M |
 | RF09.4 | Lista paginada (padrão 20 itens) com total por aba | M |
 | RF09.5 | Clicar no item abre o versículo no contexto do capítulo | M |
 | RF09.6 | Ações por item: remover; editar (anotação); alterar cor (destaque) | M |
+
+### RF10 — Coleções (BL-18)
+
+| ID | Requisito | Prior. |
+|---|---|---|
+| RF10.1 | Criar uma coleção com **título**; renomear e excluir (excluir não apaga favoritos, destaques nem anotações) | S |
+| RF10.2 | Uma coleção guarda **passagens**: um versículo ou um intervalo seguido dentro de um capítulo (ex.: Sl 34:9–10), na ordem em que foram adicionadas, sem repetir a mesma | S |
+| RF10.3 | Adicionar pela **leitura** (versículo, seleção ou destaque, sempre em versículos inteiros), escolhendo uma ou mais coleções ou criando uma nova; e pela **coleção** (livro, capítulo, versículo inicial e final, com prévia do texto) | S |
+| RF10.4 | Ver a coleção com o título no topo e, em cada item, a referência e só a primeira linha do texto; tocar abre a leitura na passagem | S |
+| RF10.5 | Remover uma passagem da coleção | S |
+| RF10.6 | Coleções entram no backup (formato 2); importar junta as passagens de coleções com o mesmo id | S |
+| RF10.7 | Ao abrir uma passagem pela coleção, ir para a anterior ou a próxima da lista sem voltar a ela | S |
 
 > **Nota de domínio:** favoritos, destaques e anotações referenciam o versículo por **referência canônica** (`livro + capítulo + versículo`), independente da versão; assim permanecem válidos ao trocar de tradução. Destaques guardam também a versão e os offsets de caractere, pois o texto difere entre traduções.
 
@@ -166,3 +178,4 @@ Como leitor, quero instalar a Almeida 1911 e alternar entre versões.
 | F08 | RF07.x, RNF09, RNF10 |
 | F09 | RNF01 |
 | F10 | RF09.x, RF03.2, RF04.6, RF05.6 |
+| F11 | RF10.x |

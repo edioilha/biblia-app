@@ -1,4 +1,5 @@
 export type { AnotacaoRepository } from './AnotacaoRepository';
+export type { ColecaoRepository } from './ColecaoRepository';
 export type { DestaqueRepository } from './DestaqueRepository';
 export type { FavoritoRepository } from './FavoritoRepository';
 export type { CatalogoVersoes } from './CatalogoVersoes';

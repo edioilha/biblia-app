@@ -6,6 +6,14 @@ export {
   ModoExibicao,
   TAMANHO_MAXIMO_ANOTACAO,
 } from './Anotacao';
+export {
+  Colecao,
+  ColecaoId,
+  ColecaoIdInvalidoError,
+  ColecaoInvalidaError,
+  TAMANHO_MAXIMO_TITULO_COLECAO,
+} from './Colecao';
+export { Passagem, PassagemInvalidaError } from './Passagem';
 export { CorDestaque, CorDestaqueInvalidaError } from './CorDestaque';
 export { Destaque, DestaqueId, DestaqueIdInvalidoError, DestaqueInvalidoError } from './Destaque';
 export { Favorito, FavoritoId, FavoritoIdInvalidoError, FavoritoInvalidoError } from './Favorito';

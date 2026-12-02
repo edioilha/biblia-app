@@ -31,6 +31,7 @@ const TIPOS: Record<keyof ResumoImportacao, Tipo> = {
   destaques: { nome: 'Destaques' },
   anotacoes: { nome: 'Anotações', feminino: true },
   inscricoes: { nome: 'Planos' },
+  colecoes: { nome: 'Coleções', feminino: true },
 };
 
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -88,7 +89,7 @@ export function BackupEstudos({ onAviso }: { onAviso: (mensagem: string) => void
     exportar.mutate(undefined, {
       onSuccess: ({ nomeArquivo, conteudo, totais }) => {
         baixar(nomeArquivo, conteudo);
-        const n = totais.favoritos + totais.destaques + totais.anotacoes + totais.inscricoes;
+        const n = Object.values(totais).reduce((soma, t) => soma + t, 0);
         onAviso(`Backup exportado (${plural(n, 'item', 'itens')}): ${nomeArquivo}.`);
       },
       onError: (e) => setEstado({ fase: 'erro', mensagem: mensagemDe(e) }),

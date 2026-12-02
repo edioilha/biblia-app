@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { anotacao } from '../../test/anotacoes';
-import { favorito, inscricao } from '../../test/dadosLeitor';
+import { colecao, favorito, inscricao, passagem } from '../../test/dadosLeitor';
 import { destaque } from '../../test/destaques';
 import { DadosDoLeitor, mesclarDados } from './mesclar';
 
@@ -75,5 +75,32 @@ describe('mesclarDados (UC11 — importar juntando)', () => {
     const outroPlano = inscricao(3, [], 'nt-90-dias');
     const r3 = mesclarDados(dados({ inscricoes: [atual] }), dados({ inscricoes: [outroPlano] }));
     expect(r3.resumo.inscricoes.novos).toBe(1);
+  });
+
+  it('coleções: mesmo id junta as passagens e fica o título editado por último', () => {
+    const atual = colecao(1, 'Esperança', ['Sl 34:9-10', 'Jo 1:1']);
+    const doArquivo = colecao(1, 'Esperança', ['Jo 1:1', 'Rm 8:28']).renomear(
+      'Fé',
+      new Date(Date.UTC(2026, 10, 23)),
+    );
+    const nova = colecao(2, 'Louvor', ['Sl 23:1']);
+
+    const { alteracoes, resumo } = mesclarDados(
+      dados({ colecoes: [atual] }),
+      dados({ colecoes: [doArquivo, nova] }),
+    );
+    expect(resumo.colecoes).toEqual({ novos: 1, atualizados: 1, mantidos: 0 });
+    const [juntada] = alteracoes.colecoes;
+    expect(juntada?.titulo).toBe('Fé');
+    expect(juntada?.passagens.map((p) => p.chave())).toEqual([
+      'PSA.34.9-10',
+      'JHN.1.1',
+      'ROM.8.28',
+    ]);
+
+    const igual = mesclarDados(dados({ colecoes: [atual] }), dados({ colecoes: [atual] }));
+    expect(igual.alteracoes.colecoes).toEqual([]);
+    expect(igual.resumo.colecoes.mantidos).toBe(1);
+    expect(atual.contem(passagem('Sl 34:9', 10))).toBe(true);
   });
 });

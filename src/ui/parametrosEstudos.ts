@@ -1,13 +1,17 @@
 import { CodigoLivro, type Canon } from '../dominio/biblia';
 import { AbaEstudos, ConsultaEstudos, OrdemEstudos } from '../dominio/estudo';
 
+/** Abas da tela: as de marcações (UC13) e a de coleções (UC14). */
+export type AbaTela = AbaEstudos | 'COLECOES';
+export const ABAS_TELA: readonly AbaTela[] = [...AbaEstudos.todas, 'COLECOES'];
+
 /**
  * Estado de Meus Estudos, guardado na URL (#/estudos?aba=anotacoes&q=luz&p=2), como na
  * busca: voltar da leitura restaura aba, filtros e página. Valores padrão não aparecem na
  * URL; valores inválidos são ignorados.
  */
 export interface EstadoEstudos {
-  readonly aba: AbaEstudos;
+  readonly aba: AbaTela;
   readonly q: string;
   /** Código USFM ("JHN") ou `null` = todos os livros. */
   readonly livro: string | null;
@@ -15,10 +19,11 @@ export interface EstadoEstudos {
   readonly pagina: number;
 }
 
-const ABA_NA_URL: Record<AbaEstudos, string> = {
+const ABA_NA_URL: Record<AbaTela, string> = {
   FAVORITOS: 'favoritos',
   DESTAQUES: 'destaques',
   ANOTACOES: 'anotacoes',
+  COLECOES: 'colecoes',
 };
 const ORDEM_NA_URL: Record<OrdemEstudos, string> = { BIBLICA: 'biblica', RECENTES: 'recentes' };
 
@@ -61,9 +66,10 @@ export function caminhoEstudos(mudancas: Partial<EstadoEstudos> = {}): string {
   return p ? `/estudos?${p}` : '/estudos';
 }
 
+/** Na aba Coleções, a consulta só serve para os totais das outras abas. */
 export function consultaEstudosDoEstado(e: EstadoEstudos): ConsultaEstudos {
   return ConsultaEstudos.criar({
-    aba: e.aba,
+    aba: e.aba === 'COLECOES' ? AbaEstudos.padrao : e.aba,
     texto: e.q,
     livro: e.livro ? CodigoLivro.de(e.livro) : null,
     ordem: e.ordem,

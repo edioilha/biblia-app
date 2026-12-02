@@ -60,3 +60,13 @@ export {
   type Totais,
 } from './backup';
 export { ConfigurarLeitura } from './ConfigurarLeitura';
+export {
+  AbrirColecao,
+  ColecaoInexistenteError,
+  CriarColecao,
+  EditarColecao,
+  LerCapitulo,
+  ListarColecoes,
+  type ColecaoAberta,
+  type ItemColecao,
+} from './colecoes';

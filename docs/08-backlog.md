@@ -22,7 +22,7 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 | BL-07 | Modo foco de leitura | UC01, UC12 | ideia |
 | BL-08 | Histórico das últimas buscas | RF02.10, UC03 | ideia |
 | BL-09 | Filtro por intervalo de livros na busca | RF02.5, UC03 | ideia |
-| BL-10 | Abas de Meus Estudos cabendo no celular | RNF03, UC13 | ideia |
+| BL-10 | Abas de Meus Estudos cabendo no celular | RNF03, UC13 | feito |
 | BL-11 | Wiki do projeto no GitHub | documentação | ideia |
 | BL-12 | Monitorar acessos ao site publicado | RNF05, ADR 0008 | descartado |
 | BL-13 | Plano de leitura personalizado | RF06.6, UC07 | ideia |
@@ -30,6 +30,7 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 | BL-15 | Importar tradução de um arquivo do usuário | RF07, ADR 0007 | ideia |
 | BL-16 | Verificação de segurança em camadas | RNF, docs/07 §6 | feito |
 | BL-17 | Migrar para TypeScript 7 e ESLint 10 | docs/07 (ferramentas) | em análise |
+| BL-18 | Coleções de passagens por tema | RF10, UC14 | em andamento |
 
 ## Itens
 
@@ -106,6 +107,7 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 - **Ideia:** no celular, diminuir o espaço interno das abas e entre elas (≈ 30 px a menos) para caber a partir de 375 px; abaixo disso, manter a rolagem lateral, talvez com um esmaecido na borda indicando que há mais.
 - **Fase 7.7:** a navegação foi para a *tab bar* inferior no celular (a barra superior da leitura estourava a largura desde a 7.6), e o E2E `layout.spec.ts` confere que nenhuma tela fica mais larga que a janela. As abas de Meus Estudos continuam rolando para o lado dentro da própria linha.
 - **Relação:** RNF03 (responsivo, mobile-first). Vale definir a **largura mínima suportada** (ex.: 360 px) e um teste E2E que confira que as abas e a navegação cabem nela.
+- **Feito (com BL-18):** a aba Coleções trouxe a quarta aba. Abaixo de 640 px as abas dividem a largura em quatro colunas, com o total embaixo do nome, sem rolagem lateral; o E2E `layout.spec.ts` confere isso no iPhone 15.
 
 ### BL-11 — Wiki do projeto no GitHub
 
@@ -176,3 +178,9 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
   2. **TypeScript 7:** esperar o `typescript-eslint` aceitar TS 7 (acompanhar a issue de suporte no repositório deles). Aí atualizar os dois juntos; o código não precisa de mudança.
   3. Em cada passo: `npm ci`, `lint`, `typecheck`, `test:coverage`, `build` e e2e no CI.
 
+### BL-18 — Coleções de passagens por tema
+
+- **Origem:** uso pelo mantenedor (2026-12-02). Anotações e marcações ficam presas cada uma ao seu versículo; não há como reunir textos de um mesmo tema e achá-los depois.
+- **Decidido:** a coleção é **separada das anotações**: título e lista de passagens (versículo ou intervalo seguido, como Sl 34:9–10), na ordem em que entraram. Nasce pela leitura (versículo, seleção ou destaque) ou pela própria coleção (escolhendo livro, capítulo e versículos). Uma passagem pode estar em várias coleções. A lista mostra a referência e só a primeira linha do texto. Reordenar fica para depois.
+- **Entrega em dois PRs:** (1) coleções, as duas formas de adicionar, renomear, excluir, remover passagem, backup (formato 2) e as abas no celular (BL-10); (2) navegação **Anterior/Próximo** entre as passagens quando a leitura é aberta pela coleção (RF10.7).
+- **Regras:** RF10 (docs/02) e UC14 (docs/03).

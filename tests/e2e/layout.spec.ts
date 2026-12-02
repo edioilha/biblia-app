@@ -22,3 +22,15 @@ for (const [nome, rota] of [
     expect(largura).toBeLessThanOrEqual(janela);
   });
 }
+
+// BL-10 — as quatro abas de Meus Estudos cabem na linha, sem rolar para o lado.
+test('Meus Estudos: as abas cabem sem rolagem', async ({ page }) => {
+  await page.goto('./#/estudos');
+  const abas = page.getByRole('tablist', { name: 'Meus Estudos' });
+  await expect(abas.getByRole('tab')).toHaveCount(4, { timeout: 30_000 });
+  const { conteudo, visivel } = await abas.evaluate((el) => ({
+    conteudo: el.scrollWidth,
+    visivel: el.clientWidth,
+  }));
+  expect(conteudo).toBeLessThanOrEqual(visivel);
+});

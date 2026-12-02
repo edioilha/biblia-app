@@ -46,6 +46,7 @@ Para **leitores e estudantes da Bíblia** que querem **ler e estudar de forma fo
 | F08 | **Gestão de versões (traduções)**: versão padrão embarcada + instalação de outras |
 | F09 | Funcionamento **100% offline** após a primeira carga (PWA instalável) |
 | F10 | **Meus Estudos**: tela única com abas Favoritos, Destaques e Anotações (filtro, ordenação, paginação) |
+| F11 | **Coleções** (depois da v1.0, BL-18): agrupar passagens por tema numa lista com título, independente das anotações |
 
 ### 5.2 Fora do escopo (v1.0)
 

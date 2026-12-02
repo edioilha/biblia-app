@@ -3,6 +3,11 @@ import { render } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import {
   AbrirCapitulo,
+  AbrirColecao,
+  CriarColecao,
+  EditarColecao,
+  LerCapitulo,
+  ListarColecoes,
   AlterarCorDestaque,
   AlternarFavorito,
   BuscarTexto,
@@ -42,6 +47,7 @@ import { criarClienteConsultas } from '../ui/consultas/clienteConsultas';
 import { DependenciasProvider, type Dependencias } from '../ui/contexto/Dependencias';
 import {
   AnotacoesEmMemoria,
+  ColecoesEmMemoria,
   DadosLeitorEmMemoria,
   DestaquesEmMemoria,
   FavoritosEmMemoria,
@@ -69,6 +75,7 @@ interface Opcoes {
   anotacoes?: AnotacoesEmMemoria;
   busca?: BuscaEmMemoria;
   inscricoes?: InscricoesEmMemoria;
+  colecoes?: ColecoesEmMemoria;
   relogio?: RelogioFixo;
 }
 
@@ -83,6 +90,7 @@ export function renderizarApp({
   destaques = new DestaquesEmMemoria(anotacoes),
   busca = new BuscaEmMemoria(),
   inscricoes = new InscricoesEmMemoria(),
+  colecoes = new ColecoesEmMemoria(),
   relogio = new RelogioFixo(),
 }: Opcoes = {}) {
   const canon = new Canon();
@@ -94,7 +102,13 @@ export function renderizarApp({
   const gerador = new GeradorIdSequencial();
   const versaoAtiva = new ObterVersaoAtiva(catalogo, prefs, texto);
   const leitorVersao = new LeitorVersaoJson(canon);
-  const dadosLeitor = new DadosLeitorEmMemoria(favoritos, destaques, anotacoes, inscricoes);
+  const dadosLeitor = new DadosLeitorEmMemoria(
+    favoritos,
+    destaques,
+    anotacoes,
+    inscricoes,
+    colecoes,
+  );
   const formatoBackup = new BackupJson(canon);
   const instalacao = fonteInstalacao ?? new FonteSintetica(canon, { prefixo: true });
   const deps: Dependencias = {
@@ -135,6 +149,11 @@ export function renderizarApp({
     exportarDados: new ExportarDados(dadosLeitor, formatoBackup, relogio),
     importarDados: new ImportarDados(dadosLeitor, formatoBackup),
     configurarLeitura: new ConfigurarLeitura(canon, prefs, versao.id),
+    listarColecoes: new ListarColecoes(colecoes),
+    abrirColecao: new AbrirColecao(colecoes, texto),
+    criarColecao: new CriarColecao(colecoes, relogio, gerador),
+    editarColecao: new EditarColecao(colecoes, relogio),
+    lerCapitulo: new LerCapitulo(texto),
   };
 
   const resultado = render(
@@ -156,6 +175,7 @@ export function renderizarApp({
     anotacoes,
     busca,
     inscricoes,
+    colecoes,
     relogio,
   };
 }

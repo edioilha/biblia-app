@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import type { Referencia, VersaoId } from '../../dominio/biblia';
+import type { ColecaoId } from '../../dominio/estudo';
 
 /**
  * Cliente do TanStack Query (ADR 0002). Os dados são locais (IndexedDB), então:
@@ -50,6 +51,14 @@ export const chaves = {
   versaoAtiva: () => ['versao-ativa'] as const,
   /** RF07.2 — versões do catálogo com a situação de cada uma. */
   versoes: () => ['versoes'] as const,
+  /** UC14 — prefixo: invalida a lista e as coleções abertas. */
+  colecoes: () => ['colecoes'] as const,
+  listaColecoes: () => [...chaves.colecoes(), 'lista'] as const,
+  colecao: (id: ColecaoId, versao: VersaoId | null) =>
+    [...chaves.colecoes(), 'aberta', id, versao] as const,
+  /** UC14 A1 — texto de um capítulo para escolher os versículos (sem abrir a leitura). */
+  textoCapitulo: (versao: VersaoId | null, ref: Referencia) =>
+    ['texto-capitulo', versao, ref.doCapitulo().chave()] as const,
   /** UC12 — tema e tamanho da fonte. */
   configuracaoLeitura: () => ['configuracao-leitura'] as const,
 };

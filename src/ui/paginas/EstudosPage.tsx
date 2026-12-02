@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Testamento, type Canon } from '../../dominio/biblia';
 import {
-  AbaEstudos,
+  type AbaEstudos,
   CorDestaque,
   OrdemEstudos,
   referenciaDaMarcacao,
@@ -17,15 +17,19 @@ import { Markdown } from '../componentes/markdown';
 import { MenuAcoes, type AcaoMenu } from '../componentes/MenuAcoes';
 import { NOME_COR } from '../componentes/nomesCores';
 import { Paginacao } from '../componentes/Paginacao';
+import { PainelColecoes } from '../componentes/PainelColecoes';
 import { useDependencias } from '../contexto/Dependencias';
 import { useEditarAnotacoes } from '../hooks/useAnotacoes';
+import { useColecoes } from '../hooks/useColecoes';
 import { useEditarDestaques } from '../hooks/useDestaques';
 import { useEstudos } from '../hooks/useEstudos';
 import { useRemoverFavorito } from '../hooks/useFavoritos';
 import {
+  ABAS_TELA,
   consultaEstudosDoEstado,
   estadoEstudosDaUrl,
   parametrosEstudos,
+  type AbaTela,
   type EstadoEstudos,
 } from '../parametrosEstudos';
 import { caminhoLeitura } from '../rotas';
@@ -33,10 +37,11 @@ import { caminhoLeitura } from '../rotas';
 /** Espera após a última tecla antes de filtrar (como na busca, RF02.6). */
 const DEBOUNCE_MS = 250;
 
-const ABA: Record<AbaEstudos, { titulo: string; um: string; varios: string; id: string }> = {
+const ABA: Record<AbaTela, { titulo: string; um: string; varios: string; id: string }> = {
   FAVORITOS: { titulo: 'Favoritos', um: 'favorito', varios: 'favoritos', id: 'favoritos' },
   DESTAQUES: { titulo: 'Destaques', um: 'destaque', varios: 'destaques', id: 'destaques' },
   ANOTACOES: { titulo: 'Anotações', um: 'anotação', varios: 'anotações', id: 'anotacoes' },
+  COLECOES: { titulo: 'Coleções', um: 'coleção', varios: 'coleções', id: 'colecoes' },
 };
 
 const ROTULO_ORDEM: Record<OrdemEstudos, string> = {
@@ -61,7 +66,10 @@ type Dialogo =
   | { tipo: 'remover'; item: ItemEstudo; nome: string }
   | { tipo: 'editar'; anotacao: Anotacao; nome: string };
 
-/** UC13 — Meus Estudos: favoritos, destaques e anotações com filtro, ordem e paginação. */
+/**
+ * UC13 — Meus Estudos: favoritos, destaques e anotações com filtro, ordem e paginação; e a
+ * aba Coleções (UC14).
+ */
 export function EstudosPage() {
   const { canon } = useDependencias();
   const [params, setParams] = useSearchParams();
@@ -69,6 +77,11 @@ export function EstudosPage() {
   const consulta = consultaEstudosDoEstado(estado);
   const estudos = useEstudos(consulta, parametrosEstudos(estado).toString());
   const resultado = estudos.data;
+  const colecoes = useColecoes();
+  const totais: Readonly<Record<AbaTela, number>> | undefined =
+    resultado && colecoes.data
+      ? { ...resultado.totais, COLECOES: colecoes.data.length }
+      : undefined;
 
   // Filtro de texto: o campo responde na hora; a URL (e a lista) depois do debounce.
   const [texto, setTexto] = useState(estado.q);
@@ -216,11 +229,7 @@ export function EstudosPage() {
       <main className="mx-auto max-w-3xl px-4 py-6 font-sans sm:py-8">
         <h1 className="sr-only">Meus Estudos</h1>
 
-        <Abas
-          atual={estado.aba}
-          totais={resultado?.totais}
-          onEscolher={(a) => atualizar({ aba: a })}
-        />
+        <Abas atual={estado.aba} totais={totais} onEscolher={(a) => atualizar({ aba: a })} />
 
         <div
           role="tabpanel"
@@ -228,145 +237,159 @@ export function EstudosPage() {
           aria-labelledby={`aba-${aba.id}`}
           className="focus:outline-none"
         >
-          <form
-            role="search"
-            aria-label={`Filtrar ${aba.titulo.toLowerCase()}`}
-            onSubmit={(e) => e.preventDefault()}
-            className="mt-4 flex flex-wrap gap-2"
-          >
-            <div className="relative min-w-60 flex-1">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-500"
+          {estado.aba === 'COLECOES' ? (
+            <>
+              <PainelColecoes onAviso={setAviso} />
+              <p aria-live="polite" className="sr-only">
+                {aviso}
+              </p>
+            </>
+          ) : (
+            <>
+              <form
+                role="search"
+                aria-label={`Filtrar ${aba.titulo.toLowerCase()}`}
+                onSubmit={(e) => e.preventDefault()}
+                className="mt-4 flex flex-wrap gap-2"
               >
-                ⌕
-              </span>
-              <label htmlFor="filtro-estudos" className="sr-only">
-                Filtrar no texto ou na nota
-              </label>
-              <input
-                id="filtro-estudos"
-                type="search"
-                value={texto}
-                onChange={(e) => setTexto(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') atualizar({ q: texto });
-                }}
-                placeholder="Filtrar no texto ou na nota…"
-                autoComplete="off"
-                className="focus-visible:outline-primaria w-full rounded-lg border border-stone-300 bg-white py-2 pr-3 pl-8 text-sm focus-visible:outline-2"
-              />
-            </div>
-            <label className="flex items-center gap-1.5 text-sm">
-              <span className="text-stone-600">Livro</span>
-              <select
-                value={estado.livro ?? ''}
-                onChange={(e) => atualizar({ livro: e.target.value || null })}
-                className="rounded-md border border-stone-300 bg-white px-2 py-2"
-              >
-                <option value="">Todos</option>
-                {[Testamento.ANTIGO, Testamento.NOVO].map((t) => (
-                  <optgroup
-                    key={t}
-                    label={t === Testamento.ANTIGO ? 'Antigo Testamento' : 'Novo Testamento'}
+                <div className="relative min-w-60 flex-1">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-stone-500"
                   >
-                    {canon
-                      .livros()
-                      .filter((l) => l.testamento === t)
-                      .map((l) => (
-                        <option key={l.codigo.valor} value={l.codigo.valor}>
-                          {l.nome}
-                        </option>
-                      ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
-            <label className="flex items-center gap-1.5 text-sm">
-              <span className="text-stone-600">Ordenar</span>
-              <select
-                value={estado.ordem}
-                onChange={(e) =>
-                  atualizar({
-                    ordem: OrdemEstudos.todas.find((o) => o === e.target.value) ?? 'BIBLICA',
-                  })
-                }
-                className="rounded-md border border-stone-300 bg-white px-2 py-2"
-              >
-                {OrdemEstudos.todas.map((o) => (
-                  <option key={o} value={o}>
-                    {ROTULO_ORDEM[o]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </form>
-
-          <div className="mt-4 flex min-h-8 items-center border-b border-stone-300 pb-2">
-            <h2 ref={tituloLista} tabIndex={-1} className="text-sm focus:outline-none">
-              <span className="sr-only">{aba.titulo}. </span>
-              <span role="status" className="text-stone-700">
-                {status}
-              </span>
-            </h2>
-          </div>
-          <p aria-live="polite" className="sr-only">
-            {aviso}
-          </p>
-
-          {estudos.isError && (
-            <p role="alert" className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
-              Não foi possível carregar seus estudos.{' '}
-              {estudos.error instanceof Error ? estudos.error.message : ''}
-            </p>
-          )}
-
-          {pagina?.total === 0 &&
-            (filtrado ? (
-              <div className="mt-6 text-sm text-stone-600">
-                <p>Nenhum item corresponde ao filtro.</p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTexto('');
-                    atualizar({ q: '', livro: null });
-                  }}
-                  className="text-primaria mt-2 rounded-sm font-medium hover:underline"
-                >
-                  Limpar filtros
-                </button>
-              </div>
-            ) : (
-              <EstadoVazio aba={estado.aba} nada={totalGeral === 0} />
-            ))}
-
-          {pagina && pagina.itens.length > 0 && (
-            <ol
-              aria-label={aba.titulo}
-              aria-busy={estudos.isFetching}
-              className={`divide-y divide-stone-200 ${estudos.isPlaceholderData ? 'opacity-60' : ''}`}
-            >
-              {pagina.itens.map((item) => {
-                const nome = nomeDoItem(item, canon);
-                return (
-                  <ItemDaLista
-                    key={chaveDoItem(item)}
-                    item={item}
-                    nome={nome}
-                    acoes={acoes(item, nome)}
+                    ⌕
+                  </span>
+                  <label htmlFor="filtro-estudos" className="sr-only">
+                    Filtrar no texto ou na nota
+                  </label>
+                  <input
+                    id="filtro-estudos"
+                    type="search"
+                    value={texto}
+                    onChange={(e) => setTexto(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') atualizar({ q: texto });
+                    }}
+                    placeholder="Filtrar no texto ou na nota…"
+                    autoComplete="off"
+                    className="focus-visible:outline-primaria w-full rounded-lg border border-stone-300 bg-white py-2 pr-3 pl-8 text-sm focus-visible:outline-2"
                   />
-                );
-              })}
-            </ol>
-          )}
+                </div>
+                <label className="flex items-center gap-1.5 text-sm">
+                  <span className="text-stone-600">Livro</span>
+                  <select
+                    value={estado.livro ?? ''}
+                    onChange={(e) => atualizar({ livro: e.target.value || null })}
+                    className="rounded-md border border-stone-300 bg-white px-2 py-2"
+                  >
+                    <option value="">Todos</option>
+                    {[Testamento.ANTIGO, Testamento.NOVO].map((t) => (
+                      <optgroup
+                        key={t}
+                        label={t === Testamento.ANTIGO ? 'Antigo Testamento' : 'Novo Testamento'}
+                      >
+                        {canon
+                          .livros()
+                          .filter((l) => l.testamento === t)
+                          .map((l) => (
+                            <option key={l.codigo.valor} value={l.codigo.valor}>
+                              {l.nome}
+                            </option>
+                          ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center gap-1.5 text-sm">
+                  <span className="text-stone-600">Ordenar</span>
+                  <select
+                    value={estado.ordem}
+                    onChange={(e) =>
+                      atualizar({
+                        ordem: OrdemEstudos.todas.find((o) => o === e.target.value) ?? 'BIBLICA',
+                      })
+                    }
+                    className="rounded-md border border-stone-300 bg-white px-2 py-2"
+                  >
+                    {OrdemEstudos.todas.map((o) => (
+                      <option key={o} value={o}>
+                        {ROTULO_ORDEM[o]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </form>
 
-          {pagina && (
-            <Paginacao
-              atual={pagina.pagina}
-              total={pagina.totalPaginas()}
-              onIr={irParaPagina}
-              rotulo={`Páginas de ${aba.titulo.toLowerCase()}`}
-            />
+              <div className="mt-4 flex min-h-8 items-center border-b border-stone-300 pb-2">
+                <h2 ref={tituloLista} tabIndex={-1} className="text-sm focus:outline-none">
+                  <span className="sr-only">{aba.titulo}. </span>
+                  <span role="status" className="text-stone-700">
+                    {status}
+                  </span>
+                </h2>
+              </div>
+              <p aria-live="polite" className="sr-only">
+                {aviso}
+              </p>
+
+              {estudos.isError && (
+                <p
+                  role="alert"
+                  className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800"
+                >
+                  Não foi possível carregar seus estudos.{' '}
+                  {estudos.error instanceof Error ? estudos.error.message : ''}
+                </p>
+              )}
+
+              {pagina?.total === 0 &&
+                (filtrado ? (
+                  <div className="mt-6 text-sm text-stone-600">
+                    <p>Nenhum item corresponde ao filtro.</p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTexto('');
+                        atualizar({ q: '', livro: null });
+                      }}
+                      className="text-primaria mt-2 rounded-sm font-medium hover:underline"
+                    >
+                      Limpar filtros
+                    </button>
+                  </div>
+                ) : (
+                  <EstadoVazio aba={consulta.aba} nada={totalGeral === 0} />
+                ))}
+
+              {pagina && pagina.itens.length > 0 && (
+                <ol
+                  aria-label={aba.titulo}
+                  aria-busy={estudos.isFetching}
+                  className={`divide-y divide-stone-200 ${estudos.isPlaceholderData ? 'opacity-60' : ''}`}
+                >
+                  {pagina.itens.map((item) => {
+                    const nome = nomeDoItem(item, canon);
+                    return (
+                      <ItemDaLista
+                        key={chaveDoItem(item)}
+                        item={item}
+                        nome={nome}
+                        acoes={acoes(item, nome)}
+                      />
+                    );
+                  })}
+                </ol>
+              )}
+
+              {pagina && (
+                <Paginacao
+                  atual={pagina.pagina}
+                  total={pagina.totalPaginas()}
+                  onIr={irParaPagina}
+                  rotulo={`Páginas de ${aba.titulo.toLowerCase()}`}
+                />
+              )}
+            </>
           )}
         </div>
       </main>
@@ -449,14 +472,14 @@ function Abas({
   totais,
   onEscolher,
 }: {
-  atual: AbaEstudos;
-  totais: Readonly<Record<AbaEstudos, number>> | undefined;
-  onEscolher: (aba: AbaEstudos) => void;
+  atual: AbaTela;
+  totais: Readonly<Record<AbaTela, number>> | undefined;
+  onEscolher: (aba: AbaTela) => void;
 }) {
   const lista = useRef<HTMLDivElement>(null);
   const aoTeclar = (e: KeyboardEvent) => {
-    const i = AbaEstudos.todas.indexOf(atual);
-    const n = AbaEstudos.todas.length;
+    const i = ABAS_TELA.indexOf(atual);
+    const n = ABAS_TELA.length;
     const destino = {
       ArrowRight: (i + 1) % n,
       ArrowLeft: (i - 1 + n) % n,
@@ -465,7 +488,7 @@ function Abas({
     }[e.key];
     if (destino === undefined) return;
     e.preventDefault();
-    const aba = AbaEstudos.todas[destino];
+    const aba = ABAS_TELA[destino];
     if (!aba) return;
     onEscolher(aba);
     lista.current?.querySelector<HTMLElement>(`#aba-${ABA[aba].id}`)?.focus();
@@ -476,9 +499,9 @@ function Abas({
       ref={lista}
       role="tablist"
       aria-label="Meus Estudos"
-      className="flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-stone-300)]"
+      className="grid grid-cols-4 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-stone-300)] sm:flex sm:gap-1"
     >
-      {AbaEstudos.todas.map((a) => {
+      {ABAS_TELA.map((a) => {
         const selecionada = a === atual;
         return (
           <button
@@ -492,7 +515,8 @@ function Abas({
             onClick={() => onEscolher(a)}
             onKeyDown={aoTeclar}
             className={[
-              'focus-visible:outline-primaria flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm whitespace-nowrap focus-visible:outline-2',
+              // BL-10: no celular as quatro abas dividem a largura, com o total embaixo.
+              'focus-visible:outline-primaria flex min-w-0 flex-col items-center gap-1 border-b-2 px-1 py-2 text-sm whitespace-nowrap focus-visible:outline-2 sm:flex-row sm:gap-2 sm:px-3 sm:py-2.5',
               selecionada
                 ? 'border-tinta font-semibold'
                 : 'border-transparent text-stone-600 hover:text-stone-900',

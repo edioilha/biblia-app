@@ -1,4 +1,4 @@
-import type { Anotacao, Destaque, Favorito } from '../estudo';
+import type { Anotacao, Colecao, Destaque, Favorito } from '../estudo';
 import type { InscricaoPlano } from '../planos';
 
 /** Tudo o que o leitor produz e o backup leva (RF08.1). O texto bíblico não entra. */
@@ -7,16 +7,25 @@ export interface DadosDoLeitor {
   readonly destaques: readonly Destaque[];
   readonly anotacoes: readonly Anotacao[];
   readonly inscricoes: readonly InscricaoPlano[];
+  /** RF10 — coleções de passagens (backup no formato 2). */
+  readonly colecoes: readonly Colecao[];
 }
 
 export const DadosDoLeitor = {
-  vazio: (): DadosDoLeitor => ({ favoritos: [], destaques: [], anotacoes: [], inscricoes: [] }),
-  /** Quantidade de cada tipo, na ordem favoritos, destaques, anotações, planos. */
+  vazio: (): DadosDoLeitor => ({
+    favoritos: [],
+    destaques: [],
+    anotacoes: [],
+    inscricoes: [],
+    colecoes: [],
+  }),
+  /** Quantidade de cada tipo, na ordem favoritos, destaques, anotações, planos, coleções. */
   totais: (d: DadosDoLeitor) => ({
     favoritos: d.favoritos.length,
     destaques: d.destaques.length,
     anotacoes: d.anotacoes.length,
     inscricoes: d.inscricoes.length,
+    colecoes: d.colecoes.length,
   }),
 };
 
@@ -41,6 +50,7 @@ export interface ResumoImportacao {
   };
   readonly anotacoes: ContagemImportacao;
   readonly inscricoes: ContagemImportacao;
+  readonly colecoes: ContagemImportacao;
 }
 
 /**
@@ -50,7 +60,9 @@ export interface ResumoImportacao {
  * - anotação: mesmo id → fica a editada por último (`atualizadoEm`);
  * - destaque: mesmo id → mantém o atual; novo que se sobrepõe a outro da mesma versão e
  *   capítulo → não entra (os destaques nunca se sobrepõem);
- * - plano: um por plano; já seguido → fica o de mais dias concluídos (empate: o atual).
+ * - plano: um por plano; já seguido → fica o de mais dias concluídos (empate: o atual);
+ * - coleção: mesmo id → junta as passagens (as que faltam vão para o fim) e fica o título
+ *   editado por último.
  */
 export function mesclarDados(
   atuais: DadosDoLeitor,
@@ -60,6 +72,7 @@ export function mesclarDados(
   const destaques = mesclarDestaques(atuais.destaques, arquivo.destaques);
   const anotacoes = mesclarAnotacoes(atuais.anotacoes, arquivo.anotacoes);
   const inscricoes = mesclarInscricoes(atuais.inscricoes, arquivo.inscricoes);
+  const colecoes = mesclarColecoes(atuais.colecoes, arquivo.colecoes);
   return {
     alteracoes: {
       favoritos: favoritos.gravar,
@@ -67,12 +80,14 @@ export function mesclarDados(
       anotacoes: anotacoes.gravar,
       inscricoes: inscricoes.gravar,
       inscricoesRemovidas: inscricoes.remover,
+      colecoes: colecoes.gravar,
     },
     resumo: {
       favoritos: favoritos.contagem,
       destaques: { ...destaques.contagem, sobrepostos: destaques.sobrepostos },
       anotacoes: anotacoes.contagem,
       inscricoes: inscricoes.contagem,
+      colecoes: colecoes.contagem,
     },
   };
 }
@@ -167,4 +182,23 @@ function mesclarInscricoes(atuais: readonly InscricaoPlano[], arquivo: readonly 
     gravar.push(i);
   }
   return { gravar, remover, contagem };
+}
+
+function mesclarColecoes(atuais: readonly Colecao[], arquivo: readonly Colecao[]) {
+  const porId = new Map<string, Colecao>(atuais.map((c) => [c.id, c]));
+  const gravar = new Map<string, Colecao>();
+  const contagem = contador();
+  for (const c of arquivo) {
+    const atual = porId.get(c.id);
+    const resultado = atual ? atual.juntarCom(c) : c;
+    if (!atual) contagem.novos++;
+    else if (resultado !== atual) contagem.atualizados++;
+    else {
+      contagem.mantidos++;
+      continue;
+    }
+    porId.set(c.id, resultado);
+    gravar.set(c.id, resultado);
+  }
+  return { gravar: [...gravar.values()], contagem };
 }

@@ -27,6 +27,7 @@ export interface Totais {
   readonly destaques: number;
   readonly anotacoes: number;
   readonly inscricoes: number;
+  readonly colecoes: number;
 }
 
 export interface BackupExportado {

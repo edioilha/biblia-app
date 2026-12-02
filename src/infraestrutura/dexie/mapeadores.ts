@@ -8,6 +8,8 @@ import { Referencia, VersaoId, type Canon } from '../../dominio/biblia';
 import {
   Anotacao,
   AnotacaoId,
+  Colecao,
+  ColecaoId,
   CorDestaque,
   Destaque,
   DestaqueId,
@@ -15,11 +17,13 @@ import {
   FavoritoId,
   IntervaloTexto,
   ModoExibicao,
+  Passagem,
   PosicaoTexto,
 } from '../../dominio/estudo';
 import { DataLocal, InscricaoId, InscricaoPlano, PlanoId } from '../../dominio/planos';
 import type {
   AnotacaoRegistro,
+  ColecaoRegistro,
   DestaqueRegistro,
   FavoritoRegistro,
   InscricaoRegistro,
@@ -111,6 +115,28 @@ export function inscricaoDeRegistro(r: InscricaoRegistro): InscricaoPlano {
     DataLocal.iso(r.inicio),
     r.diasConcluidos,
     r.diaInicial ?? 1,
+  );
+}
+
+export function colecaoParaRegistro(c: Colecao): ColecaoRegistro {
+  return {
+    id: c.id,
+    titulo: c.titulo,
+    passagens: c.passagens.map((p) => p.chave()),
+    criadoEm: c.criadoEm,
+    atualizadoEm: c.atualizadoEm,
+  };
+}
+
+export function colecaoDeRegistro(r: ColecaoRegistro, canon: Canon): Colecao {
+  if (typeof r.titulo !== 'string') throw new Error('título não é um texto');
+  if (!Array.isArray(r.passagens)) throw new Error('passagens não é uma lista');
+  return Colecao.reconstituir(
+    ColecaoId.de(r.id),
+    r.titulo,
+    r.passagens.map((chave) => Passagem.deChave(String(chave), canon)),
+    r.criadoEm,
+    r.atualizadoEm,
   );
 }
 
