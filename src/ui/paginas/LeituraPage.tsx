@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { Referencia } from '../../dominio/biblia';
 import type { AlvoAnotacao } from '../../aplicacao/casos-de-uso';
 import {
@@ -16,6 +16,7 @@ import { AcoesVersiculo } from '../componentes/AcoesVersiculo';
 import { BarraDestaque, BarraSelecao } from '../componentes/BarrasMarcaTexto';
 import { BarraSuperior } from '../componentes/BarraSuperior';
 import { DialogoColecoes } from '../componentes/DialogoColecoes';
+import { FaixaColecao } from '../componentes/FaixaColecao';
 import { EditorAnotacao } from '../componentes/EditorAnotacao';
 import { FaixaPlano } from '../componentes/FaixaPlano';
 import { idBotaoVersiculo } from '../componentes/idsVersiculo';
@@ -43,7 +44,7 @@ import { useLeiturasDoCapitulo } from '../hooks/usePlanos';
 import { useSelecaoTexto } from '../hooks/useSelecaoTexto';
 import { useVersaoAtiva } from '../hooks/useVersoes';
 import { avisoDestaqueVisto, registrarAvisoDestaqueVisto } from '../avisoDestaque';
-import { caminhoLeitura, referenciaDaRota } from '../rotas';
+import { caminhoLeitura, contextoColecaoDaUrl, referenciaDaRota } from '../rotas';
 
 /** UC01 — Ler capítulo (rota /ler/:livro/:capitulo/:versiculo?). */
 export function LeituraPage() {
@@ -71,10 +72,19 @@ function Leitura({
   const navigate = useNavigate();
   const { aberto, erro, carregando } = useCapitulo(ref);
 
+  // RF10.7 — aberta pela coleção: a faixa e o contexto (na URL) seguem pelas setas dos
+  // capítulos e pelos versículos; escolher outra referência no seletor sai da coleção.
+  const [params] = useSearchParams();
+  const { search } = useLocation();
+  const contextoColecao = contextoColecaoDaUrl(params, canon);
+  const naColecao = contextoColecao ? search : '';
+  const ultimoEmFoco =
+    contextoColecao?.passagem.inicio.equals(ref) === true ? contextoColecao.passagem.ultimo : null;
+
   // Navegação parte do capítulo exibido (não do pedido), para não "pular" durante o carregamento.
   const exibido = aberto;
   const irPara = (destino: Referencia | null | undefined) =>
-    destino ? () => void navigate(caminhoLeitura(destino)) : null;
+    destino ? () => void navigate(caminhoLeitura(destino) + naColecao) : null;
   const irAnterior = irPara(exibido?.anterior);
   const irProximo = irPara(exibido?.proximo);
 
@@ -397,7 +407,7 @@ function Leitura({
     const alvo = exibido?.capitulo.versiculo(versiculo)?.referencia;
     if (!alvo) return;
     if (!lateral) fecharPainel(false);
-    void navigate(caminhoLeitura(alvo), { replace: true });
+    void navigate(caminhoLeitura(alvo) + naColecao, { replace: true });
     const el = document.getElementById(`v${versiculo}`);
     if (el && duasPaginas) livroAberto.revelar(el);
     else el?.scrollIntoView?.({ block: 'center' });
@@ -411,7 +421,7 @@ function Leitura({
 
   return (
     <>
-      <BarraSuperior>
+      <BarraSuperior faixa={contextoColecao && <FaixaColecao contexto={contextoColecao} />}>
         <SeletorReferencia atual={ref} />
         <span
           className="border-papel-borda rounded-md border bg-white px-3 py-1.5 text-sm"
@@ -459,6 +469,7 @@ function Leitura({
             <PaginaPapel
               aberto={exibido}
               nomeVersao={nomeVersao}
+              ultimoEmFoco={ultimoEmFoco}
               favoritado={favoritado}
               selecionado={selecionado}
               onAcoesVersiculo={abrirOuFecharAcoes}

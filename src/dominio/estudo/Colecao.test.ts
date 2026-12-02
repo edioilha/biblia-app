@@ -72,4 +72,15 @@ describe('Colecao (RF10)', () => {
     expect(j.criadoEm).toEqual(b.criadoEm);
     expect(a.juntarCom(a)).toBe(a);
   });
+
+  it('posicaoDe dá o índice e as vizinhas (RF10.7)', () => {
+    const c = colecao(1, 'Fé', ['Sl 34:9-10', 'Jo 1:1', 'Rm 8:28']);
+    const meio = c.posicaoDe(passagem('Jo 1:1'));
+    expect(meio?.indice).toBe(1);
+    expect(meio?.anterior?.chave()).toBe('PSA.34.9-10');
+    expect(meio?.proxima?.chave()).toBe('ROM.8.28');
+    expect(c.posicaoDe(passagem('Sl 34:9', 10))?.anterior).toBeNull();
+    expect(c.posicaoDe(passagem('Rm 8:28'))?.proxima).toBeNull();
+    expect(c.posicaoDe(passagem('Sl 34:9'))).toBeNull();
+  });
 });

@@ -10,7 +10,7 @@ import { MenuAcoes } from '../componentes/MenuAcoes';
 import { useDependencias } from '../contexto/Dependencias';
 import { useColecao, useEditarColecoes } from '../hooks/useColecoes';
 import { caminhoEstudos } from '../parametrosEstudos';
-import { caminhoLeitura } from '../rotas';
+import { caminhoNaColecao } from '../rotas';
 
 const textos = (n: number) => `${n} ${n === 1 ? 'texto' : 'textos'}`;
 const VOLTAR = caminhoEstudos({ aba: 'COLECOES' });
@@ -125,6 +125,7 @@ function Conteudo({ id }: { id: ColecaoId }) {
             <ItemDaColecao
               key={item.passagem.chave()}
               item={item}
+              colecao={id}
               nome={nomeDe(item.passagem)}
               onRemover={() =>
                 setDialogo({
@@ -208,10 +209,12 @@ function Conteudo({ id }: { id: ColecaoId }) {
 /** RF10.4 — referência e só a primeira linha do primeiro versículo ("…" se há mais). */
 function ItemDaColecao({
   item,
+  colecao,
   nome,
   onRemover,
 }: {
   item: ItemColecao;
+  colecao: ColecaoId;
   nome: string;
   onRemover: () => void;
 }) {
@@ -219,7 +222,7 @@ function ItemDaColecao({
   return (
     <li className="flex items-start gap-1 py-1">
       <Link
-        to={caminhoLeitura(passagem.inicio)}
+        to={caminhoNaColecao(colecao, passagem)}
         className="focus-visible:outline-primaria -mx-2 min-w-0 flex-1 rounded-md px-2 py-2.5 hover:bg-stone-50 focus-visible:outline-2"
       >
         <span className="text-sm font-semibold">{nome}</span>

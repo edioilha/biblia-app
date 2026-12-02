@@ -61,10 +61,13 @@ const SECOES = [
  * inferior no celular (< 640 px), onde não cabe junto do seletor de referência. É o mesmo
  * `<nav>`; no celular ele fica fixo no rodapé.
  *
+ * `faixa` (opcional) fica dentro do cabeçalho fixo, abaixo da linha principal: continua
+ * visível enquanto a página rola (ex.: a faixa da coleção na leitura, RF10.7).
+ *
  * O cabeçalho só usa `backdrop-blur` a partir de `sm`: o filtro faria do cabeçalho o
  * contêiner do `position: fixed` e prenderia a tab bar dentro dele.
  */
-export function BarraSuperior({ children }: { children?: ReactNode }) {
+export function BarraSuperior({ children, faixa }: { children?: ReactNode; faixa?: ReactNode }) {
   const { pathname } = useLocation();
   return (
     <header className="sticky top-[env(safe-area-inset-top,0px)] z-10 border-b border-stone-300 bg-white/95 sm:backdrop-blur">
@@ -105,6 +108,7 @@ export function BarraSuperior({ children }: { children?: ReactNode }) {
         </nav>
         {children}
       </div>
+      {faixa}
     </header>
   );
 }

@@ -23,6 +23,12 @@ export const ColecaoId = {
 
 export const TAMANHO_MAXIMO_TITULO_COLECAO = 120;
 
+export interface PosicaoNaColecao {
+  readonly indice: number;
+  readonly anterior: Passagem | null;
+  readonly proxima: Passagem | null;
+}
+
 /**
  * Coleção de passagens com um título (aggregate root, RF10). As passagens ficam na ordem em
  * que foram adicionadas, sem repetir a mesma; passagens diferentes podem se cruzar (Sl 34:9
@@ -78,6 +84,20 @@ export class Colecao {
 
   contem(passagem: Passagem): boolean {
     return this.passagens.some((p) => p.equals(passagem));
+  }
+
+  /**
+   * RF10.7 — posição da passagem (0 = primeira) e as vizinhas na ordem da coleção, para ir
+   * à anterior ou à próxima; `null` se a passagem não está na coleção.
+   */
+  posicaoDe(passagem: Passagem): PosicaoNaColecao | null {
+    const indice = this.passagens.findIndex((p) => p.equals(passagem));
+    if (indice < 0) return null;
+    return {
+      indice,
+      anterior: this.passagens[indice - 1] ?? null,
+      proxima: this.passagens[indice + 1] ?? null,
+    };
   }
 
   renomear(titulo: string, agora: Date): Colecao {
