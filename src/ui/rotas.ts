@@ -25,3 +25,8 @@ export function referenciaDaRota(
     return null;
   }
 }
+
+/** UC14 — coleção aberta: /estudos/colecoes/<id> (fica sob Meus Estudos na navegação). */
+export function caminhoColecao(id: string): string {
+  return `/estudos/colecoes/${id}`;
+}

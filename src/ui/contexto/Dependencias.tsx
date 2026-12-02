@@ -1,6 +1,11 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type {
   AbrirCapitulo,
+  AbrirColecao,
+  CriarColecao,
+  EditarColecao,
+  LerCapitulo,
+  ListarColecoes,
   AlterarCorDestaque,
   AlternarFavorito,
   BuscarTexto,
@@ -68,6 +73,11 @@ export interface Dependencias {
   readonly exportarDados: ExportarDados;
   readonly importarDados: ImportarDados;
   readonly configurarLeitura: ConfigurarLeitura;
+  readonly listarColecoes: ListarColecoes;
+  readonly abrirColecao: AbrirColecao;
+  readonly criarColecao: CriarColecao;
+  readonly editarColecao: EditarColecao;
+  readonly lerCapitulo: LerCapitulo;
 }
 
 const DependenciasContext = createContext<Dependencias | null>(null);

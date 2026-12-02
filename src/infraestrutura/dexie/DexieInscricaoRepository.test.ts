@@ -106,7 +106,7 @@ describe('BancoApp — migração v4 → v5', () => {
     const db = new BancoApp(nome);
     expect(await db.anotacoes.count()).toBe(1);
     expect(await db.inscricoes.count()).toBe(0);
-    expect(db.verno).toBe(5);
+    expect(db.verno).toBe(6);
     await db.delete();
   });
 });

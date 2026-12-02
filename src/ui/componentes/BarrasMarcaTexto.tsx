@@ -46,6 +46,7 @@ export function BarraSelecao({
   avisoVersao,
   onMarcar,
   onDesmarcar,
+  onAdicionarColecao,
   onFechar,
 }: {
   ref?: Ref<HTMLDivElement> | undefined;
@@ -55,6 +56,8 @@ export function BarraSelecao({
   onMarcar: (cor: CorDestaque) => void;
   /** Presente quando a seleção cobre algum destaque (borracha). */
   onDesmarcar?: (() => void) | undefined;
+  /** UC14 A2 — os versículos da seleção entram numa coleção. */
+  onAdicionarColecao: () => void;
   onFechar: () => void;
 }) {
   return (
@@ -98,6 +101,9 @@ export function BarraSelecao({
           Desmarcar
         </BotaoBarra>
       )}
+      <BotaoBarra onClick={onAdicionarColecao} icone={Icones.colecao}>
+        Adicionar à coleção
+      </BotaoBarra>
     </BarraAcoes>
   );
 }
@@ -109,6 +115,7 @@ export function BarraDestaque({
   ocupado,
   onCor,
   onAnotar,
+  onAdicionarColecao,
   onRemover,
   onFechar,
 }: {
@@ -118,6 +125,8 @@ export function BarraDestaque({
   ocupado: boolean;
   onCor: (cor: CorDestaque) => void;
   onAnotar: () => void;
+  /** UC14 A2 — os versículos do destaque entram numa coleção. */
+  onAdicionarColecao: () => void;
   onRemover: () => void;
   onFechar: () => void;
 }) {
@@ -141,6 +150,9 @@ export function BarraDestaque({
       ))}
       <BotaoBarra onClick={onAnotar} disabled={ocupado} icone={Icones.lapis}>
         Anotar
+      </BotaoBarra>
+      <BotaoBarra onClick={onAdicionarColecao} icone={Icones.colecao}>
+        Adicionar à coleção
       </BotaoBarra>
       <BotaoBarra onClick={onRemover} disabled={ocupado} icone={Icones.lixeira}>
         Remover

@@ -367,6 +367,41 @@ classDiagram
 
 - `ConsultarMeusEstudos` retorna `Pagina<ItemEstudo>`; filtro e ordenação são feitos em memória (volume de dados do usuário é pequeno e local).
 
+### 4.2 Coleções (RF10, BL-18)
+
+```mermaid
+classDiagram
+    direction LR
+
+    class Passagem {
+        <<ValueObject>>
+        +inicio: Referencia
+        +ultimo: number
+        +chave() string
+        +formatar(livro) string
+    }
+
+    class Colecao {
+        <<AggregateRoot>>
+        +id: ColecaoId
+        +titulo: string
+        +passagens: Passagem[]
+        +criadoEm: Date
+        +atualizadoEm: Date
+        +adicionar(p, agora) Colecao
+        +remover(p, agora) Colecao
+        +renomear(titulo, agora) Colecao
+        +juntarCom(outra) Colecao
+    }
+
+    Colecao "1" o-- "*" Passagem
+    Passagem --> Referencia
+```
+
+- `Passagem`: um versículo ou um intervalo seguido dentro de um capítulo; chave `PSA.34.9-10` (ou `JHN.1.1`). Independente de versão.
+- `Colecao` é imutável e não conhece favoritos, destaques nem anotações. As passagens ficam na ordem de adição, sem repetir a mesma; título de 1 a 120 caracteres, com os espaços normalizados.
+- `juntarCom` (backup): mantém a ordem desta, acrescenta no fim as passagens que só a outra tem e fica com o título editado por último.
+
 ## 5. Módulo `planos`
 
 ```mermaid

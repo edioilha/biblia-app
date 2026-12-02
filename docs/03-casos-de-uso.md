@@ -33,11 +33,12 @@ flowchart LR
         UC11(("UC11<br/>Exportar / importar backup"))
         UC12(("UC12<br/>Configurar leitura"))
         UC13(("UC13<br/>Consultar Meus Estudos"))
+UC14(("UC14<br/>Gerenciar coleções"))
         UCI(("Indexar versão"))
     end
 
     leitor --- UC01 & UC02 & UC03 & UC04 & UC05 & UC06
-    leitor --- UC07 & UC08 & UC09 & UC10 & UC11 & UC12 & UC13
+    leitor --- UC07 & UC08 & UC09 & UC10 & UC11 & UC12 & UC13 & UC14
 
     UC02 -. "«extend»" .-> UC01
     UC05 -. "«extend»" .-> UC01
@@ -46,6 +47,7 @@ flowchart LR
     UC03 -. "«include»" .-> UCI
     UC04 -. "«extend»" .-> UC13
     UC06 -. "«extend»" .-> UC13
+    UC14 -. "«extend»" .-> UC01
 
     UC09 --- repo
     UC08 --- relogio
@@ -68,6 +70,7 @@ flowchart LR
 | UC11 | Exportar / importar backup | RF08.x | M |
 | UC12 | Configurar leitura | RF01.7, BL-01, BL-02, BL-03 | S |
 | UC13 | Consultar Meus Estudos | RF09.x, RF03.2, RF04.6, RF05.6 | M |
+| UC14 | Gerenciar coleções | RF10.x | S |
 
 ## 4. Especificações
 
@@ -420,3 +423,31 @@ flowchart LR
 - **A5 — Lista vazia:** sistema exibe orientação ("Selecione um texto na leitura para marcar…").
 
 **Regras (decisões da fase 7.6):** os totais das abas seguem os filtros; o filtro de texto ignora acentos e maiúsculas e exige todas as palavras; na aba Anotações ele também procura na nota (é a busca nas anotações, RF02.9, com atalho na tela de busca); "mais recentes" usa a última edição das notas; destaques são os da versão exibida; o estado da tela fica na URL.
+
+---
+
+### UC14 — Gerenciar coleções
+
+| Campo | Descrição |
+|---|---|
+| Ator | Leitor |
+| Pré-condição | — |
+| Pós-condição | Coleção e passagens persistidas |
+
+**Fluxo principal (pela coleção)**
+1. Em **Meus Estudos**, leitor abre a aba **Coleções** e escolhe **Nova coleção**.
+2. Leitor digita o título; sistema cria a coleção vazia e a abre.
+3. Leitor escolhe **Adicionar texto** (A1) quantas vezes quiser.
+4. Sistema mostra o título no topo e as passagens na ordem em que entraram: referência ("Salmos 34:9–10") e só a primeira linha do primeiro versículo, com "…" quando a passagem tem mais versículos.
+5. Leitor toca numa passagem; sistema abre UC01 no primeiro versículo dela.
+
+**Fluxos alternativos**
+- **A1 — Adicionar texto pela coleção:** leitor escolhe livro, capítulo, versículo inicial e, se quiser, o final; sistema mostra o texto da passagem na versão ativa e adiciona. O diálogo fica aberto para outra passagem; uma passagem que já está na coleção não é adicionada de novo.
+- **A2 — Adicionar pela leitura:** na barra do versículo, na barra da seleção ou na barra de um destaque, leitor escolhe **Adicionar à coleção**; sistema lista as coleções com a passagem já marcada nas que a contêm. Marcar adiciona, desmarcar tira, e **Nova coleção** cria uma já com a passagem. A seleção e o destaque viram **versículos inteiros**: um trecho que termina no começo de um versículo não o inclui.
+- **A3 — Renomear ou excluir** (menu ⋮ na lista ou na coleção): excluir pede confirmação e apaga só a coleção.
+- **A4 — Remover passagem** (menu ⋮ do item): com confirmação.
+- **A5 — Coleção inexistente** (endereço antigo ou excluída): sistema avisa "Coleção não encontrada".
+
+**Regras:** a passagem fica dentro de um capítulo (um intervalo que passa de capítulo vira duas passagens); passagens diferentes que se cruzam (9 e 9–10) podem estar na mesma coleção; a coleção não depende de versão nem das anotações; a lista de coleções vem da editada por último para a mais antiga; reordenar fica para depois.
+
+**Próxima etapa (RF10.7):** ao abrir uma passagem pela coleção, a leitura mostra a coleção e a posição ("2 de 5") com **Anterior** e **Próximo**.

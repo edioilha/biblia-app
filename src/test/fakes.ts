@@ -2,6 +2,7 @@
 import type {
   ArmazenamentoDadosLeitor,
   AnotacaoRepository,
+  ColecaoRepository,
   DestaqueRepository,
   FavoritoRepository,
   FonteVersao,
@@ -18,6 +19,8 @@ import type {
   AlteracoesDestaques,
   Anotacao,
   AnotacaoId,
+  Colecao,
+  ColecaoId,
   Destaque,
   DestaqueId,
   Favorito,
@@ -266,6 +269,7 @@ export class DadosLeitorEmMemoria implements ArmazenamentoDadosLeitor {
     private readonly destaques: DestaquesEmMemoria,
     private readonly anotacoes: AnotacoesEmMemoria,
     private readonly inscricoes: InscricoesEmMemoria,
+    private readonly colecoes = new ColecoesEmMemoria(),
   ) {}
 
   async ler(): Promise<DadosDoLeitor> {
@@ -274,6 +278,7 @@ export class DadosLeitorEmMemoria implements ArmazenamentoDadosLeitor {
       destaques: [...this.destaques.itens.values()],
       anotacoes: [...this.anotacoes.itens.values()],
       inscricoes: [...this.inscricoes.itens.values()],
+      colecoes: [...this.colecoes.itens.values()],
     };
   }
 
@@ -283,5 +288,26 @@ export class DadosLeitorEmMemoria implements ArmazenamentoDadosLeitor {
     for (const d of a.destaques) this.destaques.itens.set(d.id, d);
     for (const n of a.anotacoes) this.anotacoes.itens.set(n.id, n);
     for (const i of a.inscricoes) this.inscricoes.itens.set(i.id, i);
+    for (const c of a.colecoes) this.colecoes.itens.set(c.id, c);
+  }
+}
+
+export class ColecoesEmMemoria implements ColecaoRepository {
+  readonly itens = new Map<ColecaoId, Colecao>();
+
+  async todas(): Promise<Colecao[]> {
+    return [...this.itens.values()];
+  }
+
+  async porId(id: ColecaoId): Promise<Colecao | null> {
+    return this.itens.get(id) ?? null;
+  }
+
+  async salvar(colecao: Colecao): Promise<void> {
+    this.itens.set(colecao.id, colecao);
+  }
+
+  async remover(id: ColecaoId): Promise<void> {
+    this.itens.delete(id);
   }
 }

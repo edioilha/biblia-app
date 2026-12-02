@@ -47,4 +47,11 @@ describe('estado de Meus Estudos na URL', () => {
     ]);
     expect(caminhoEstudos({ aba: 'ANOTACOES', q: 'fé' })).toBe('/estudos?aba=anotacoes&q=f%C3%A9');
   });
+
+  it('aba Coleções (UC14): fica na URL e a consulta usa a aba padrão só para os totais', () => {
+    expect(caminhoEstudos({ aba: 'COLECOES' })).toBe('/estudos?aba=colecoes');
+    const estado = daUrl('aba=colecoes');
+    expect(estado.aba).toBe('COLECOES');
+    expect(consultaEstudosDoEstado(estado).aba).toBe('FAVORITOS');
+  });
 });

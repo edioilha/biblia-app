@@ -427,6 +427,7 @@ A **família da fonte** (BL-02) é o atributo `data-fonte` (`CLASSICA`, `MODERNA
 | `destaques` | `id` | `[versaoId+livro+capitulo]`, `criadoEm` | `Destaque` |
 | `anotacoes` | `id` | `[livro+capitulo]`, `atualizadoEm`, `destaqueId` | `Anotacao` |
 | `inscricoes` | `id` | `&planoId` | `InscricaoPlano` |
+| `colecoes` | `id` | `atualizadoEm` | `Colecao` |
 | `preferencias` | `id` (`'usuario'`) | — | `Preferencias` |
 
 - **Granularidade por capítulo**: abrir um capítulo = 1 leitura (atende RNF02 < 300 ms).
@@ -438,6 +439,7 @@ A **família da fonte** (BL-02) é o atributo `data-fonte` (`CLASSICA`, `MODERNA
 - **Schema v4** (fase 7.4): `anotacoes` (`id, [livro+capitulo], atualizadoEm, destaqueId`); o índice `destaqueId` serve para religar notas na fusão de destaques. Só cria a tabela; testado com migração a partir de um banco v3.
 - **Fase 7.8:** sem mudança de schema. Uma versão instalada é a presença do registro em `versoes` (gravado na mesma transação dos capítulos); remover apaga os capítulos e o registro juntos. Destaques de uma versão removida ficam no banco.
 - **Schema v5** (fase 7.7): `inscricoes` (`id, &planoId`); `inicio` gravado como `AAAA-MM-DD` (dia local), `diasConcluidos` como lista de números e `diaInicial` (UC07 A5; ausente = 1, sem índice). O índice único em `planoId` garante um plano por vez; o status é derivado, sem índice. Só cria a tabela; testado com migração a partir de um banco v4.
+- **Schema v6** (BL-18): `colecoes` (`id, atualizadoEm`); `passagens` gravadas como lista de chaves na ordem da coleção (`["PSA.34.9-10", "JHN.1.1"]`). Só cria a tabela; testado com migração a partir de um banco v5.
 - **Fase 7.9:** sem mudança de schema. O registro de `preferencias` ganhou `tema` e `tamanhoFonte` opcionais (ausentes ou inválidos = configuração padrão, sem perder versão e posição).
 - **BL-01:** sem mudança de schema. O registro de `preferencias` ganhou `largura` opcional (ausente = Estreita; inválida = configuração de leitura padrão).
 - **BL-02/BL-03:** sem mudança de schema. O registro de `preferencias` ganhou `fonte` e `folha` opcionais (ausentes = Clássica e Textura; inválidas = configuração de leitura padrão).
@@ -446,24 +448,26 @@ A **família da fonte** (BL-02) é o atributo `data-fonte` (`CLASSICA`, `MODERNA
 
 ### 6.1 Arquivo de backup (UC11)
 
-JSON gerado por `BackupJson` (formato 1), com os **mesmos registros do banco** e as datas em ISO 8601:
+JSON gerado por `BackupJson` (formato 2), com os **mesmos registros do banco** e as datas em ISO 8601:
 
 ```json
 {
   "app": "biblia-app",
-  "formato": 1,
+  "formato": 2,
   "exportadoEm": "2026-11-24T12:00:00.000Z",
   "favoritos":  [{ "id": "…", "chave": "JHN.3.16", "livro": "JHN", "capitulo": 3, "criadoEm": "…" }],
   "destaques":  [{ "id": "…", "versaoId": "BLIVRE", "livro": "JHN", "capitulo": 3, "inicio": [16, 0], "fim": [16, 40], "cor": "AMARELO", "criadoEm": "…" }],
   "anotacoes":  [{ "id": "…", "chave": "JHN.3.16", "livro": "JHN", "capitulo": 3, "destaqueId": null, "conteudo": "…", "exibicao": "RODAPE", "criadoEm": "…", "atualizadoEm": "…" }],
-  "inscricoes": [{ "id": "…", "planoId": "nt-90-dias", "totalDias": 90, "inicio": "2026-11-01", "diasConcluidos": [1, 2], "diaInicial": 1 }]
+  "inscricoes": [{ "id": "…", "planoId": "nt-90-dias", "totalDias": 90, "inicio": "2026-11-01", "diasConcluidos": [1, 2], "diaInicial": 1 }],
+  "colecoes":   [{ "id": "…", "titulo": "…", "passagens": ["PSA.34.9-10", "JHN.1.1"], "criadoEm": "…", "atualizadoEm": "…" }]
 }
 ```
 
+- **Formato 2** (BL-18): acrescenta `colecoes`. Um arquivo do formato 1 continua sendo lido (sem coleções); uma versão anterior do app recusa o formato 2 e pede atualização. Ao importar, uma coleção com o mesmo `id` junta as passagens (as que faltam vão para o fim) e fica com o título editado por último.
 - `app` identifica o arquivo; `formato` muda só se o formato mudar de forma incompatível. Um formato maior que o conhecido é recusado ("atualize o app"); listas ausentes contam como vazias.
 - Na leitura, cada item passa pelas regras do domínio; **um item inválido recusa o arquivo inteiro**, para não importar pela metade.
 - **Limite de 20 MB** (BL-16): a tela recusa o arquivo antes de lê-lo, e `ImportarDados` confere de novo o tamanho do conteúdo antes de interpretar o JSON.
-- A gravação (`DexieDadosLeitor.aplicar`) é uma transação nas quatro tabelas: tudo ou nada. Preferências e texto das versões não vão no arquivo.
+- A gravação (`DexieDadosLeitor.aplicar`) é uma transação nas cinco tabelas: tudo ou nada. Preferências e texto das versões não vão no arquivo.
 
 ## 7. Importação e normalização dos dados
 

@@ -41,8 +41,14 @@ describe('ExportarDados / ImportarDados (UC11)', () => {
     a.anotacoes.itens.set(anotacao(1, 'Jo 3:16').id, anotacao(1, 'Jo 3:16'));
     const backup = await a.exportar.executar();
     expect(backup.nomeArquivo).toBe('biblia-app-backup-2026-11-24.json');
-    expect(backup.totais).toEqual({ favoritos: 1, destaques: 0, anotacoes: 1, inscricoes: 0 });
-    expect(JSON.parse(backup.conteudo)).toMatchObject({ app: 'biblia-app', formato: 1 });
+    expect(backup.totais).toEqual({
+      favoritos: 1,
+      destaques: 0,
+      anotacoes: 1,
+      inscricoes: 0,
+      colecoes: 0,
+    });
+    expect(JSON.parse(backup.conteudo)).toMatchObject({ app: 'biblia-app', formato: 2 });
   });
 
   it('leva tudo para outro aparelho, juntando com o que ele já tem', async () => {
@@ -56,7 +62,13 @@ describe('ExportarDados / ImportarDados (UC11)', () => {
     const destino = aparelho();
     destino.favoritos.itens.set(favorito(9, 'Gn 1:1').id, favorito(9, 'Gn 1:1'));
     const previa = await destino.importar.analisar(conteudo);
-    expect(previa.totais).toEqual({ favoritos: 1, destaques: 1, anotacoes: 1, inscricoes: 1 });
+    expect(previa.totais).toEqual({
+      favoritos: 1,
+      destaques: 1,
+      anotacoes: 1,
+      inscricoes: 1,
+      colecoes: 0,
+    });
     expect(previa.resumo.favoritos.novos).toBe(1);
     expect(destino.favoritos.itens.size).toBe(1); // analisar não grava
 

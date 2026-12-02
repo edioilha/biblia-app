@@ -6,6 +6,11 @@
  */
 import {
   AbrirCapitulo,
+  AbrirColecao,
+  CriarColecao,
+  EditarColecao,
+  LerCapitulo,
+  ListarColecoes,
   AlterarCorDestaque,
   AlternarFavorito,
   BuscarTexto,
@@ -42,6 +47,7 @@ import { BackupJson } from './infraestrutura/backup';
 import {
   BancoApp,
   DexieAnotacaoRepository,
+  DexieColecaoRepository,
   DexieDadosLeitor,
   DexieDestaqueRepository,
   DexieFavoritoRepository,
@@ -73,6 +79,7 @@ const favoritos = new DexieFavoritoRepository(db, canon);
 const destaques = new DexieDestaqueRepository(db, canon);
 const anotacoes = new DexieAnotacaoRepository(db, canon);
 const inscricoes = new DexieInscricaoRepository(db);
+const colecoes = new DexieColecaoRepository(db, canon);
 const planos = new PlanosPreDefinidos(canon);
 const relogio = new RelogioSistema();
 const gerador = new GeradorUuidV7();
@@ -130,4 +137,9 @@ export const dependencias: Dependencias = {
   exportarDados: new ExportarDados(dadosLeitor, formatoBackup, relogio),
   importarDados: new ImportarDados(dadosLeitor, formatoBackup),
   configurarLeitura: new ConfigurarLeitura(canon, preferencias, padrao.id),
+  listarColecoes: new ListarColecoes(colecoes),
+  abrirColecao: new AbrirColecao(colecoes, texto),
+  criarColecao: new CriarColecao(colecoes, relogio, gerador),
+  editarColecao: new EditarColecao(colecoes, relogio),
+  lerCapitulo: new LerCapitulo(texto),
 };

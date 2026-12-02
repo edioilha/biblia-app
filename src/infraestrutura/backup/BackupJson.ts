@@ -5,6 +5,8 @@ import type { DadosDoLeitor } from '../../dominio/backup';
 import {
   anotacaoDeRegistro,
   anotacaoParaRegistro,
+  colecaoDeRegistro,
+  colecaoParaRegistro,
   destaqueDeRegistro,
   destaqueParaRegistro,
   favoritoDeRegistro,
@@ -13,15 +15,18 @@ import {
   inscricaoParaRegistro,
 } from '../dexie/mapeadores';
 
-/** Identifica o arquivo e a versão do formato (UC11). */
+/**
+ * Identifica o arquivo e a versão do formato (UC11). Formato 2 (RF10): acrescenta
+ * `colecoes`; um arquivo do formato 1 continua sendo lido (sem coleções).
+ */
 export const APP_BACKUP = 'biblia-app';
-export const FORMATO_BACKUP = 1;
+export const FORMATO_BACKUP = 2;
 
 /** Campos de data gravados em ISO 8601 no arquivo (no banco são Date). */
 const DATAS = ['criadoEm', 'atualizadoEm'] as const;
 
 /**
- * Arquivo de backup em JSON (formato 1): os mesmos registros do banco (docs/06 §6), com as
+ * Arquivo de backup em JSON (formato 2): os mesmos registros do banco (docs/06 §6), com as
  * datas em ISO 8601. Na leitura, cada item passa pelas regras do domínio; um item inválido
  * recusa o arquivo inteiro, para não importar dados pela metade.
  */
@@ -38,6 +43,7 @@ export class BackupJson implements FormatoBackup {
         destaques: dados.destaques.map(destaqueParaRegistro),
         anotacoes: dados.anotacoes.map(anotacaoParaRegistro),
         inscricoes: dados.inscricoes.map(inscricaoParaRegistro),
+        colecoes: dados.colecoes.map(colecaoParaRegistro),
       },
       null,
       2,
@@ -88,6 +94,7 @@ export class BackupJson implements FormatoBackup {
         destaques: itens('destaques', 'destaques', (r) => destaqueDeRegistro(r, this.canon)),
         anotacoes: itens('anotacoes', 'anotações', (r) => anotacaoDeRegistro(r, this.canon)),
         inscricoes: itens('inscricoes', 'planos', (r) => inscricaoDeRegistro(r)),
+        colecoes: itens('colecoes', 'coleções', (r) => colecaoDeRegistro(r, this.canon)),
       },
     };
   }

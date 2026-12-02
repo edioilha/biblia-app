@@ -39,7 +39,7 @@ describe('Backup em Meus Estudos (UC11)', () => {
     await waitFor(() => expect(baixados).toHaveLength(1));
     expect(baixados[0]?.nome).toBe('biblia-app-backup-2026-11-22.json');
     const json = JSON.parse(await (baixados[0]?.blob as Blob).text());
-    expect(json).toMatchObject({ app: 'biblia-app', formato: 1 });
+    expect(json).toMatchObject({ app: 'biblia-app', formato: 2 });
     expect(json.favoritos).toHaveLength(1);
     expect(screen.getByText(/Backup exportado \(1 item\)/)).toBeInTheDocument();
   });

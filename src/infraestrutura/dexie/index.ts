@@ -6,3 +6,4 @@ export { DexiePreferenciasRepository } from './DexiePreferenciasRepository';
 export { DexieTextoBiblicoRepository } from './DexieTextoBiblicoRepository';
 export { DexieInscricaoRepository } from './DexieInscricaoRepository';
 export { DexieDadosLeitor } from './DexieDadosLeitor';
+export { DexieColecaoRepository } from './DexieColecaoRepository';

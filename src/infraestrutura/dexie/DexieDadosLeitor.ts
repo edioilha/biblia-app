@@ -5,6 +5,8 @@ import type { BancoApp } from './BancoApp';
 import {
   anotacaoDeRegistro,
   anotacaoParaRegistro,
+  colecaoDeRegistro,
+  colecaoParaRegistro,
   destaqueDeRegistro,
   destaqueParaRegistro,
   favoritoDeRegistro,
@@ -22,16 +24,18 @@ export class DexieDadosLeitor implements ArmazenamentoDadosLeitor {
   ) {}
 
   private get tabelas() {
-    return [this.db.favoritos, this.db.destaques, this.db.anotacoes, this.db.inscricoes];
+    const { favoritos, destaques, anotacoes, inscricoes, colecoes } = this.db;
+    return [favoritos, destaques, anotacoes, inscricoes, colecoes];
   }
 
   async ler(): Promise<DadosDoLeitor> {
     return this.db.transaction('r', this.tabelas, async () => {
-      const [favoritos, destaques, anotacoes, inscricoes] = await Promise.all([
+      const [favoritos, destaques, anotacoes, inscricoes, colecoes] = await Promise.all([
         this.db.favoritos.toArray(),
         this.db.destaques.toArray(),
         this.db.anotacoes.toArray(),
         this.db.inscricoes.toArray(),
+        this.db.colecoes.toArray(),
       ]);
       // Registros inválidos ficam de fora, como nos repositórios.
       return {
@@ -39,6 +43,7 @@ export class DexieDadosLeitor implements ArmazenamentoDadosLeitor {
         destaques: destaques.flatMap((r) => ouNulo(() => destaqueDeRegistro(r, this.canon)) ?? []),
         anotacoes: anotacoes.flatMap((r) => ouNulo(() => anotacaoDeRegistro(r, this.canon)) ?? []),
         inscricoes: inscricoes.flatMap((r) => ouNulo(() => inscricaoDeRegistro(r)) ?? []),
+        colecoes: colecoes.flatMap((r) => ouNulo(() => colecaoDeRegistro(r, this.canon)) ?? []),
       };
     });
   }
@@ -51,6 +56,7 @@ export class DexieDadosLeitor implements ArmazenamentoDadosLeitor {
       await this.db.destaques.bulkPut(a.destaques.map(destaqueParaRegistro));
       await this.db.anotacoes.bulkPut(a.anotacoes.map(anotacaoParaRegistro));
       await this.db.inscricoes.bulkPut(a.inscricoes.map(inscricaoParaRegistro));
+      await this.db.colecoes.bulkPut(a.colecoes.map(colecaoParaRegistro));
     });
   }
 }

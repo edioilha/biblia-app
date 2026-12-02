@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BackupInvalidoError } from '../../aplicacao/casos-de-uso';
 import { DadosDoLeitor } from '../../dominio/backup';
 import { anotacao } from '../../test/anotacoes';
-import { favorito, inscricao } from '../../test/dadosLeitor';
+import { colecao, favorito, inscricao } from '../../test/dadosLeitor';
 import { canon, destaque } from '../../test/destaques';
 import { BackupJson } from './BackupJson';
 
@@ -13,6 +13,7 @@ const dados: DadosDoLeitor = {
   destaques: [destaque(1, '1:0-1:3', 'VERDE')],
   anotacoes: [anotacao(1, 'Jo 3:16', { conteudo: 'Amor de Deus' })],
   inscricoes: [inscricao(1, [1, 3])],
+  colecoes: [colecao(1, 'Promessas', ['Sl 34:9-10', 'Jo 1:1'])],
 };
 
 describe('BackupJson (UC11)', () => {
@@ -21,8 +22,15 @@ describe('BackupJson (UC11)', () => {
     const json = JSON.parse(texto);
     expect(json).toMatchObject({
       app: 'biblia-app',
-      formato: 1,
+      formato: 2,
       exportadoEm: '2026-11-24T12:00:00.000Z',
+    });
+    expect(json.colecoes[0]).toEqual({
+      id: '00000000-0000-7000-8000-00000000b001',
+      titulo: 'Promessas',
+      passagens: ['PSA.34.9-10', 'JHN.1.1'],
+      criadoEm: '2026-11-22T08:01:00.000Z',
+      atualizadoEm: '2026-11-22T08:01:00.000Z',
     });
     expect(json.favoritos[0]).toEqual({
       id: '00000000-0000-7000-8000-00000000f001',
@@ -37,6 +45,14 @@ describe('BackupJson (UC11)', () => {
     expect(formato.serializar(lido.dados, lido.exportadoEm)).toBe(texto);
   });
 
+  it('lê backup do formato 1 (sem coleções)', () => {
+    const v1 = JSON.parse(formato.serializar(dados, exportadoEm));
+    delete v1.colecoes;
+    v1.formato = 1;
+    const lido = formato.ler(JSON.stringify(v1));
+    expect(DadosDoLeitor.totais(lido.dados)).toMatchObject({ favoritos: 1, colecoes: 0 });
+  });
+
   it('listas ausentes contam como vazias', () => {
     const lido = formato.ler(
       JSON.stringify({ app: 'biblia-app', formato: 1, exportadoEm: exportadoEm.toISOString() }),
@@ -46,13 +62,14 @@ describe('BackupJson (UC11)', () => {
       destaques: 0,
       anotacoes: 0,
       inscricoes: 0,
+      colecoes: 0,
     });
   });
 
   it.each([
     ['não é JSON', 'isto não é json', /JSON inválido/],
     ['é de outro app', '{"app":"outro","formato":1}', /não é um backup/],
-    ['é de formato mais novo', '{"app":"biblia-app","formato":2}', /versão mais nova/],
+    ['é de formato mais novo', '{"app":"biblia-app","formato":3}', /versão mais nova/],
     ['não tem data', '{"app":"biblia-app","formato":1}', /data de exportação/],
   ])('recusa arquivo que %s', (_, texto, mensagem) => {
     expect(() => formato.ler(texto)).toThrow(BackupInvalidoError);

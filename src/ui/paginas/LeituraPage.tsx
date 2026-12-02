@@ -3,16 +3,19 @@ import { Link, useNavigate, useParams } from 'react-router';
 import type { Referencia } from '../../dominio/biblia';
 import type { AlvoAnotacao } from '../../aplicacao/casos-de-uso';
 import {
+  Passagem,
   TextoDoCapitulo,
   type Anotacao,
   type CorDestaque,
   type Destaque,
   type DestaqueId,
+  type IntervaloTexto,
   type ModoExibicao,
 } from '../../dominio/estudo';
 import { AcoesVersiculo } from '../componentes/AcoesVersiculo';
 import { BarraDestaque, BarraSelecao } from '../componentes/BarrasMarcaTexto';
 import { BarraSuperior } from '../componentes/BarraSuperior';
+import { DialogoColecoes } from '../componentes/DialogoColecoes';
 import { EditorAnotacao } from '../componentes/EditorAnotacao';
 import { FaixaPlano } from '../componentes/FaixaPlano';
 import { idBotaoVersiculo } from '../componentes/idsVersiculo';
@@ -365,6 +368,26 @@ function Leitura({
     );
   };
 
+  // UC14 A2 — adicionar o versículo, a seleção ou o destaque a uma coleção.
+  const [paraColecao, setParaColecao] = useState<Passagem | null>(null);
+  const abrirColecoes = (passagem: Passagem) => {
+    setBarra(null);
+    limparSelecao();
+    setParaColecao(passagem);
+  };
+  const fecharColecoes = () => {
+    const versiculo = paraColecao?.primeiro;
+    setParaColecao(null);
+    // Depois de o <dialog> desmontar (com ele aberto, a página é inerte).
+    setTimeout(() => {
+      if (versiculo) document.getElementById(idBotaoVersiculo(versiculo))?.focus();
+    }, 0);
+  };
+  const passagemDoVersiculo = (versiculo: number) => {
+    const alvo = exibido?.capitulo.versiculo(versiculo)?.referencia;
+    return alvo ? Passagem.criar(alvo) : null;
+  };
+
   const botaoPainel = useRef<HTMLButtonElement>(null);
   const fecharPainel = (devolverFoco = true) => {
     setPainelAberto(false);
@@ -497,6 +520,7 @@ function Leitura({
             }
             onMarcar={marcar}
             onDesmarcar={sobrepoeDestaque ? desmarcarSelecao : undefined}
+            onAdicionarColecao={() => abrirColecoes(passagemDoIntervalo(selecao))}
             onFechar={limparSelecao}
           />
         ) : exibido && selecionado !== null ? (
@@ -505,6 +529,10 @@ function Leitura({
             favoritado={favoritado(selecionado)}
             onAlternarFavorito={() => alternarFavorito(selecionado)}
             onAnotar={() => anotarVersiculo(selecionado)}
+            onAdicionarColecao={() => {
+              const p = passagemDoVersiculo(selecionado);
+              if (p) abrirColecoes(p);
+            }}
             onRemoverMarcacao={
               temMarcacao(selecionado) ? () => removerMarcacaoDoVersiculo(selecionado) : undefined
             }
@@ -517,6 +545,7 @@ function Leitura({
             ocupado={editar.isPending}
             onCor={(cor) => mudarCor(destaqueAtivo, cor)}
             onAnotar={() => anotarDestaque(destaqueAtivo)}
+            onAdicionarColecao={() => abrirColecoes(passagemDoIntervalo(destaqueAtivo.intervalo))}
             onRemover={() => removerDestaque(destaqueAtivo)}
             onFechar={() => setBarra(null)}
           />
@@ -531,6 +560,15 @@ function Leitura({
             onSalvar={salvarNota}
             onExcluir={editor.anotacao ? excluirNota : undefined}
             onFechar={() => fecharEditor()}
+          />
+        )}
+
+        {paraColecao && exibido && (
+          <DialogoColecoes
+            passagem={paraColecao}
+            nome={paraColecao.formatar(exibido.livro)}
+            onAviso={(texto) => setAviso({ texto, erro: false })}
+            onFechar={fecharColecoes}
           />
         )}
 
@@ -574,6 +612,15 @@ function rotuloPaginas(par: number, paginas: number): string {
   return primeira === ultima
     ? `Página ${primeira} de ${paginas}`
     : `Páginas ${primeira}–${ultima} de ${paginas}`;
+}
+
+/**
+ * UC14 A2 — versículos inteiros cobertos por um trecho. Se ele termina no começo de um
+ * versículo (offset 0), esse versículo não entra.
+ */
+function passagemDoIntervalo({ inicio, fim }: IntervaloTexto): Passagem {
+  const ultimo = fim.offset === 0 && fim.numero > inicio.numero ? fim.numero - 1 : fim.numero;
+  return Passagem.criar(inicio.versiculo, ultimo);
 }
 
 /** "João 3:16" ou "João 3:16–17". */

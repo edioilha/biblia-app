@@ -95,6 +95,18 @@ export interface InscricaoRegistro {
 }
 
 /**
+ * Coleção de passagens (RF10). `passagens` = chaves na ordem da coleção ("PSA.34.9-10",
+ * "JHN.1.1").
+ */
+export interface ColecaoRegistro {
+  id: string;
+  titulo: string;
+  passagens: string[];
+  criadoEm: Date;
+  atualizadoEm: Date;
+}
+
+/**
  * Banco IndexedDB do app (ADR 0004). Cada mudança de schema = nova `version(n)`
  * com `upgrade()` quando houver migração de dados; nunca alterar versões publicadas.
  */
@@ -106,6 +118,7 @@ export class BancoApp extends Dexie {
   destaques!: EntityTable<DestaqueRegistro, 'id'>;
   anotacoes!: EntityTable<AnotacaoRegistro, 'id'>;
   inscricoes!: EntityTable<InscricaoRegistro, 'id'>;
+  colecoes!: EntityTable<ColecaoRegistro, 'id'>;
 
   constructor(nome = 'biblia-app') {
     super(nome);
@@ -129,6 +142,10 @@ export class BancoApp extends Dexie {
     // v5 (fase 7.7): inscrições em planos de leitura. Só cria a tabela.
     this.version(5).stores({
       inscricoes: 'id, &planoId',
+    });
+    // v6 (RF10): coleções de passagens. Só cria a tabela.
+    this.version(6).stores({
+      colecoes: 'id, atualizadoEm',
     });
   }
 }
