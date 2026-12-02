@@ -6,6 +6,7 @@ import { BLIVRE, TEXTOS_JO3, canon, destaque, idDestaque, intervalo } from '../.
 import {
   AnotacoesEmMemoria,
   DestaquesEmMemoria,
+  FavoritosEmMemoria,
   GeradorIdSequencial,
   RelogioFixo,
   TextoBiblicoEmMemoria,
@@ -102,11 +103,13 @@ describe('Fusão de destaques com anotações', () => {
     await repo.salvar(anotacao(1, 'Jo 3:1', { destaque: idDestaque(2) }));
 
     // marca "bbb" (1:4-1:7), unindo os dois amarelos: fica o 1 (mais antigo)
-    await new MarcarTexto(texto, destaques, relogio, new GeradorIdSequencial(500)).executar(
-      BLIVRE,
-      intervalo('1:4-1:7'),
-      'AMARELO',
-    );
+    await new MarcarTexto(
+      texto,
+      destaques,
+      new FavoritosEmMemoria(),
+      relogio,
+      new GeradorIdSequencial(500),
+    ).executar(BLIVRE, intervalo('1:4-1:7'), 'AMARELO');
     expect([...destaques.itens.keys()]).toEqual([idDestaque(1)]);
     expect(repo.itens.get(idAnotacao(1))?.destaqueId).toBe(idDestaque(1));
   });

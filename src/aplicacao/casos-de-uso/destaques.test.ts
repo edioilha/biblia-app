@@ -12,10 +12,12 @@ import {
 } from '../../test/destaques';
 import {
   DestaquesEmMemoria,
+  FavoritosEmMemoria,
   GeradorIdSequencial,
   RelogioFixo,
   TextoBiblicoEmMemoria,
 } from '../../test/fakes';
+import { favorito } from '../../test/dadosLeitor';
 import { CapituloIndisponivelError } from './AbrirCapitulo';
 import { AlterarCorDestaque, DestaqueInexistenteError } from './AlterarCorDestaque';
 import { DesmarcarTexto } from './DesmarcarTexto';
@@ -25,6 +27,7 @@ import { RemoverDestaque } from './RemoverDestaque';
 // Jo 3:1 "aaa bbb ccc ddd" · 3:2 "eee fff ggg" · 3:3 "hhh iii"
 let texto: TextoBiblicoEmMemoria;
 let repo: DestaquesEmMemoria;
+let favoritos: FavoritosEmMemoria;
 let gerador: GeradorIdSequencial;
 
 beforeEach(async () => {
@@ -35,6 +38,7 @@ beforeEach(async () => {
     { livro: joao.codigo, capitulos: capitulos.map((c, i) => (i === 2 ? TEXTOS_JO3 : c)) },
   ]);
   repo = new DestaquesEmMemoria();
+  favoritos = new FavoritosEmMemoria();
   gerador = new GeradorIdSequencial(1000);
 });
 
@@ -42,15 +46,26 @@ const resumo = (lista: Iterable<Destaque>) =>
   [...lista].map((d) => `${d.cor} ${notacao(d.intervalo)}`).sort();
 /** Depois das datas dos destaques do fixture (2026-11-22 10:0n). */
 const relogio = new RelogioFixo(new Date('2026-11-23T08:00:00Z'));
-const marcar = () => new MarcarTexto(texto, repo, relogio, gerador);
+const marcar = () => new MarcarTexto(texto, repo, favoritos, relogio, gerador);
 
 describe('MarcarTexto (UC05)', () => {
-  it('cria o destaque ajustado a palavras inteiras, na cor pedida', async () => {
+  it('cria o destaque ajustado a palavras inteiras, na cor pedida, e favorita o versículo inicial', async () => {
     const d = await marcar().executar(BLIVRE, intervalo('1:5-2:1'), 'AMARELO');
     expect(notacao(d.intervalo)).toBe('1:4-2:3');
     expect(d.id).toBe('00000000-0000-7000-8000-000000001000');
     expect(d.criadoEm).toEqual(relogio.agora());
     expect(resumo(repo.itens.values())).toEqual(['AMARELO 1:4-2:3']);
+    // Destaque multi-versículo favorita apenas o versículo inicial.
+    expect([...favoritos.itens.values()].map((f) => f.referencia.chave())).toEqual(['JHN.3.1']);
+  });
+
+  it('não duplica o favorito se o versículo já estiver favoritado', async () => {
+    const existente = favorito(1, 'Jo 3:1');
+    await favoritos.salvar(existente);
+
+    await marcar().executar(BLIVRE, intervalo('1:0-1:3'), 'VERDE');
+
+    expect([...favoritos.itens.values()]).toEqual([existente]);
   });
 
   it('funde com a mesma cor e corta outra cor numa única gravação', async () => {
@@ -65,10 +80,11 @@ describe('MarcarTexto (UC05)', () => {
     expect(repo.aplicacoes).toBe(1);
   });
 
-  it('rejeita seleção só de espaços', async () => {
+  it('rejeita seleção só de espaços sem criar favorito', async () => {
     await expect(marcar().executar(BLIVRE, intervalo('1:3-1:4'), 'AMARELO')).rejects.toThrow(
       TrechoSemTextoError,
     );
+    expect(favoritos.itens.size).toBe(0);
   });
 
   it('falha se o capítulo não está na versão', async () => {

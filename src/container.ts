@@ -103,7 +103,7 @@ export const dependencias: Dependencias = {
   obterMarcacoesDoCapitulo: new ObterMarcacoesDoCapitulo(favoritos, destaques, anotacoes),
   alternarFavorito: new AlternarFavorito(favoritos, relogio, gerador),
   removerFavorito: new RemoverFavorito(favoritos),
-  marcarTexto: new MarcarTexto(texto, destaques, relogio, gerador),
+  marcarTexto: new MarcarTexto(texto, destaques, favoritos, relogio, gerador),
   desmarcarTexto: new DesmarcarTexto(texto, destaques, gerador),
   removerDestaque: new RemoverDestaque(destaques),
   alterarCorDestaque: new AlterarCorDestaque(texto, destaques, gerador),
