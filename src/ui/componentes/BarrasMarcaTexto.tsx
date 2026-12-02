@@ -43,12 +43,15 @@ function BotaoCor({
 export function BarraSelecao({
   ref,
   ocupado,
+  avisoVersao,
   onMarcar,
   onDesmarcar,
   onFechar,
 }: {
   ref?: Ref<HTMLDivElement> | undefined;
   ocupado: boolean;
+  /** Exibido na primeira vez que o leitor vai destacar: informa que destaques são por versão. */
+  avisoVersao?: { sigla: string; onDispensar: () => void } | undefined;
   onMarcar: (cor: CorDestaque) => void;
   /** Presente quando a seleção cobre algum destaque (borracha). */
   onDesmarcar?: (() => void) | undefined;
@@ -61,6 +64,23 @@ export function BarraSelecao({
       rotuloRegiao="Marcar trecho selecionado"
       titulo="Marcar"
       focarAoAbrir={false}
+      aviso={
+        avisoVersao && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-stone-300 bg-white px-3.5 py-2 font-sans text-xs leading-snug text-stone-700 shadow-lg">
+            <p>
+              Destaques ficam salvos por tradução ({avisoVersao.sigla}). O versículo também será
+              favoritado para aparecer em todas as traduções.
+            </p>
+            <button
+              type="button"
+              onClick={avisoVersao.onDispensar}
+              className="text-primaria focus-visible:outline-primaria shrink-0 rounded-md px-2 py-1 text-xs font-semibold hover:bg-stone-100 focus-visible:outline-2"
+            >
+              Entendi
+            </button>
+          </div>
+        )
+      }
       onFechar={onFechar}
       rotuloFechar="Cancelar seleção"
     >

@@ -39,6 +39,7 @@ import { useNavegacaoCapitulos } from '../hooks/useNavegacaoCapitulos';
 import { useLeiturasDoCapitulo } from '../hooks/usePlanos';
 import { useSelecaoTexto } from '../hooks/useSelecaoTexto';
 import { useVersaoAtiva } from '../hooks/useVersoes';
+import { avisoDestaqueVisto, registrarAvisoDestaqueVisto } from '../avisoDestaque';
 import { caminhoLeitura, referenciaDaRota } from '../rotas';
 
 /** UC01 — Ler capítulo (rota /ler/:livro/:capitulo/:versiculo?). */
@@ -200,8 +201,15 @@ function Leitura({
     });
   };
 
+  const [mostrarAvisoDestaque, setMostrarAvisoDestaque] = useState(() => !avisoDestaqueVisto());
+  const dispensarAvisoDestaque = () => {
+    registrarAvisoDestaqueVisto();
+    setMostrarAvisoDestaque(false);
+  };
+
   const marcar = (cor: CorDestaque) => {
     if (!selecao || !exibido) return;
+    if (mostrarAvisoDestaque) dispensarAvisoDestaque();
     limparSelecao();
     editarDestaques(
       { tipo: 'marcar', versao: exibido.capitulo.versaoId, trecho: selecao, cor },
@@ -482,6 +490,11 @@ function Leitura({
           <BarraSelecao
             ref={refBarraSelecao}
             ocupado={editar.isPending}
+            avisoVersao={
+              mostrarAvisoDestaque
+                ? { sigla: exibido.capitulo.versaoId, onDispensar: dispensarAvisoDestaque }
+                : undefined
+            }
             onMarcar={marcar}
             onDesmarcar={sobrepoeDestaque ? desmarcarSelecao : undefined}
             onFechar={limparSelecao}

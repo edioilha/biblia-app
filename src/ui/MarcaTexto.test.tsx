@@ -1,9 +1,14 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { notacao } from '../test/destaques';
 import { DestaquesEmMemoria } from '../test/fakes';
 import { renderizarApp } from '../test/renderizarApp';
+import { CHAVE_AVISO_DESTAQUE_VERSAO } from './avisoDestaque';
+
+beforeEach(() => {
+  localStorage.clear();
+});
 
 // Textos sintéticos: "JHN 3:<n>" (fakes.livroSintetico).
 const titulo = () => screen.findByRole('heading', { level: 1 });
@@ -38,20 +43,46 @@ const resumo = (d: DestaquesEmMemoria) =>
   [...d.itens.values()].map((x) => `${x.cor} ${notacao(x.intervalo)}`);
 
 describe('Marca-texto (UC05)', () => {
-  it('seleciona, marca em amarelo (ajustando a palavras) e avisa', async () => {
+  it('seleciona, marca em amarelo (ajustando a palavras), favorita o versículo e avisa', async () => {
     const user = userEvent.setup();
-    const { destaques } = renderizarApp({ rota: '/ler/JHN/3' });
+    const { destaques, favoritos } = renderizarApp({ rota: '/ler/JHN/3' });
     await titulo();
 
     selecionar(1, 1, 1, 2); // "H" de "JHN"
+    expect(
+      within(barraSelecao()).getByText(/Destaques ficam salvos por tradução \(BLIVRE\)/),
+    ).toBeInTheDocument();
     await user.click(within(barraSelecao()).getByRole('button', { name: 'Marcar em amarelo' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('Trecho marcado em amarelo.');
     expect(resumo(destaques)).toEqual(['AMARELO 1:0-1:3']);
+    expect([...favoritos.itens.values()].map((f) => f.referencia.chave())).toEqual(['JHN.3.1']);
     await waitFor(() => expect(marcas().map((m) => m.textContent)).toEqual(['JHN']));
+    expect(screen.getByRole('button', { name: 'Versículo 1, favorito' })).toBeInTheDocument();
     expect(marcas()[0]).toHaveAttribute('data-cor', 'AMARELO');
     expect(document.getSelection()?.isCollapsed).toBe(true);
     expect(screen.queryByRole('region', { name: 'Marcar trecho selecionado' })).toBeNull();
+
+    // Nas próximas vezes, o aviso de primeira marcação não volta a aparecer.
+    expect(localStorage.getItem(CHAVE_AVISO_DESTAQUE_VERSAO)).toBe('1');
+    selecionar(2, 0, 2, 3);
+    expect(within(barraSelecao()).queryByText(/Destaques ficam salvos por tradução/)).toBeNull();
+  });
+
+  it('dispensa o aviso de destaques por versão ao clicar em Entendi e mantém a seleção', async () => {
+    const user = userEvent.setup();
+    renderizarApp({ rota: '/ler/JHN/3' });
+    await titulo();
+
+    selecionar(1, 0, 1, 3);
+    expect(
+      within(barraSelecao()).getByText(/Destaques ficam salvos por tradução \(BLIVRE\)/),
+    ).toBeInTheDocument();
+    await user.click(within(barraSelecao()).getByRole('button', { name: 'Entendi' }));
+
+    expect(within(barraSelecao()).queryByText(/Destaques ficam salvos por tradução/)).toBeNull();
+    expect(localStorage.getItem(CHAVE_AVISO_DESTAQUE_VERSAO)).toBe('1');
+    expect(within(barraSelecao()).getByRole('button', { name: 'Marcar em amarelo' })).toBeVisible();
   });
 
   it('marca vários versículos e cobre o espaço entre eles', async () => {

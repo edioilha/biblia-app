@@ -163,10 +163,10 @@ flowchart LR
 
 **Fluxo principal**
 1. Leitor seleciona um trecho do texto (mouse, toque ou teclado), dentro de um versículo ou atravessando vários.
-2. Sistema exibe a **barra de seleção** no rodapé da tela (desktop e celular, sem disputar espaço com o menu nativo de seleção): **Marcar** com as cores amarelo, verde, rosa e azul. A barra não rouba o foco, para o leitor continuar ajustando a seleção.
+2. Sistema exibe a **barra de seleção** no rodapé da tela (desktop e celular, sem disputar espaço com o menu nativo de seleção): **Marcar** com as cores amarelo, verde, rosa e azul. A barra não rouba o foco, para o leitor continuar ajustando a seleção. Na primeira vez neste aparelho, exibe acima dela um aviso informando que os destaques ficam salvos por tradução e que o versículo também será favoritado (dispensado ao clicar em **Entendi** ou ao aplicar o primeiro destaque).
 3. Leitor escolhe uma cor (amarelo é a primeira, RF04.3).
 4. Sistema converte a seleção em `IntervaloTexto` (versículo + offset inicial → versículo + offset final) e **ajusta a palavras inteiras**: descarta espaços nas pontas e estende a ponta que cai no meio de uma palavra.
-5. Sistema aplica a **regra de sobreposição** (A1, A2), grava o resultado de uma vez, limpa a seleção, renderiza o trecho como marca-texto translúcido e anuncia "Trecho marcado em amarelo".
+5. Sistema aplica a **regra de sobreposição** (A1, A2), grava o resultado de uma vez, favorita o versículo inicial caso ainda não seja favorito (para aparecer em todas as traduções), limpa a seleção, renderiza o trecho como marca-texto translúcido e anuncia "Trecho marcado em amarelo".
 
 **Fluxos alternativos**
 - **A1 — Mesma cor:** a seleção sobrepõe um destaque da mesma cor, ou está separada dele **só por espaço** (inclusive na passagem entre versículos) → os destaques são **fundidos**. O resultado fica com o id e a data do mais antigo.

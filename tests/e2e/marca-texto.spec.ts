@@ -49,13 +49,25 @@ test.describe('Marca-texto (UC05)', () => {
     await expect(tituloCapitulo(page)).toContainText('João', { timeout: 30_000 });
   });
 
-  test('marca só o trecho selecionado, ajustado a palavras inteiras (US03)', async ({ page }) => {
+  test('marca só o trecho selecionado, mostra aviso na primeira vez e favorita o versículo (US03)', async ({
+    page,
+  }) => {
     await arrastar(page, [16, 'Deus'], [16, 'mundo']);
+    await expect(barraSelecao(page)).toContainText('Destaques ficam salvos por tradução (BLIVRE).');
+    const axeComAviso = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axeComAviso.violations).toEqual([]);
     await barraSelecao(page).getByRole('button', { name: 'Marcar em amarelo' }).click();
 
     await expect(marcas(page)).toHaveText(['Deus amou ao mundo']);
     await expect(page.getByRole('status')).toHaveText('Trecho marcado em amarelo.');
     await expect(barraSelecao(page)).toBeHidden();
+    await expect(
+      page.getByRole('button', { name: 'Versículo 16, favorito', exact: true }),
+    ).toBeVisible();
+
+    // Na segunda seleção, o aviso não aparece mais.
+    await arrastar(page, [17, 'Porque'], [17, 'Deus']);
+    await expect(barraSelecao(page)).not.toContainText('Destaques ficam salvos por tradução');
   });
 
   test('cobre dois versículos parcialmente e persiste ao reabrir (US03)', async ({ page }) => {
