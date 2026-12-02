@@ -183,5 +183,5 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 - **Origem:** uso pelo mantenedor (2026-12-02). Anotações e marcações ficam presas cada uma ao seu versículo; não há como reunir textos de um mesmo tema e achá-los depois.
 - **Decidido:** a coleção é **separada das anotações**: título e lista de passagens (versículo ou intervalo seguido, como Sl 34:9–10), na ordem em que entraram. Nasce pela leitura (versículo, seleção ou destaque) ou pela própria coleção (escolhendo livro, capítulo e versículos). Uma passagem pode estar em várias coleções. A lista mostra a referência e só a primeira linha do texto. Reordenar fica para depois.
 - **Entrega em dois PRs:** (1) coleções, as duas formas de adicionar, renomear, excluir, remover passagem, backup (formato 2) e as abas no celular (BL-10); (2) navegação **Anterior/Próximo** entre as passagens quando a leitura é aberta pela coleção (RF10.7).
-- **Feito:** parte 1 em #40; parte 2 (faixa da coleção na leitura, com a passagem inteira realçada) no PR seguinte.
+- **Feito:** parte 1 em #40; parte 2 (faixa da coleção na leitura, com a passagem inteira realçada) em #41.
 - **Regras:** RF10 (docs/02) e UC14 (docs/03).
