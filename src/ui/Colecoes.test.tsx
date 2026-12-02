@@ -121,7 +121,10 @@ describe('Coleções (UC14)', () => {
     const lista = screen.getByRole('list', { name: 'Textos de Criação' });
     const itens = within(lista).getAllByRole('link');
     expect(itens.map((l) => l.textContent)).toEqual(['Salmos 23:1–2PSA 23:1 …', 'João 1:1JHN 1:1']);
-    expect(itens[0]).toHaveAttribute('href', '/ler/PSA/23/1');
+    expect(itens[0]).toHaveAttribute(
+      'href',
+      `/ler/PSA/23/1?colecao=${[...colecoes.itens.keys()][0]}&p=PSA.23.1-2`,
+    );
   });
 
   it('renomeia, remove um texto e exclui a coleção', async () => {
@@ -166,5 +169,54 @@ describe('Coleções (UC14)', () => {
   ])('endereço de coleção inexistente (%s)', async (_, id) => {
     renderizarApp({ rota: `/estudos/colecoes/${id}` });
     expect(await screen.findByText('Coleção não encontrada')).toBeInTheDocument();
+  });
+
+  it('aberta pela coleção, a leitura realça a passagem e vai para a anterior e a próxima (RF10.7)', async () => {
+    const user = userEvent.setup();
+    const colecoes = new ColecoesEmMemoria();
+    await colecoes.salvar(colecao(1, 'Fé', ['Jo 3:2-3', 'Gn 1:1']));
+    renderizarApp({ rota: `/estudos/colecoes/${idColecao(1)}`, colecoes });
+
+    await user.click(await screen.findByRole('link', { name: /João 3:2–3/ }));
+    const faixa = await screen.findByRole('navigation', { name: 'Coleção' });
+    expect(faixa).toHaveTextContent('João 3:2–3 · 1 de 2');
+    expect(within(faixa).queryByRole('link', { name: /^Anterior/ })).toBeNull();
+    const foco = [...document.querySelectorAll('.versiculo-foco')].map((e) => e.id);
+    expect(foco).toEqual(['v2', 'v3']);
+
+    // Trocar de capítulo pelas setas mantém a faixa.
+    await user.click(screen.getByRole('button', { name: /^Próximo capítulo/ }));
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /JoãoCapítulo 4/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Coleção' })).toHaveTextContent('1 de 2');
+
+    await user.click(
+      within(screen.getByRole('navigation', { name: 'Coleção' })).getByRole('link', {
+        name: 'Próximo: Gênesis 1:1',
+      }),
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: /GênesisCapítulo 1/ }),
+    ).toBeInTheDocument();
+    const nova = screen.getByRole('navigation', { name: 'Coleção' });
+    expect(nova).toHaveTextContent('Gênesis 1:1 · 2 de 2');
+    expect(within(nova).queryByRole('link', { name: /^Próximo/ })).toBeNull();
+    expect(within(nova).getByRole('link', { name: 'Anterior: João 3:2–3' })).toBeInTheDocument();
+
+    await user.click(within(nova).getByRole('link', { name: 'Sair da coleção' }));
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Coleção' })).toBeNull());
+    expect(
+      screen.getByRole('heading', { level: 1, name: /GênesisCapítulo 1/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('sem coleção na URL, ou com uma passagem que saiu dela, não há faixa', async () => {
+    const colecoes = new ColecoesEmMemoria();
+    await colecoes.salvar(colecao(1, 'Fé', ['Gn 1:1']));
+    renderizarApp({ rota: `/ler/JHN/3/2?colecao=${idColecao(1)}&p=JHN.3.2`, colecoes });
+    expect(await screen.findByRole('heading', { level: 1 })).toBeInTheDocument();
+    await waitFor(() => expect(document.querySelector('.versiculo-foco')?.id).toBe('v2'));
+    expect(screen.queryByRole('navigation', { name: 'Coleção' })).toBeNull();
   });
 });

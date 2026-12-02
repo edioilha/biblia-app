@@ -439,7 +439,7 @@ UC14(("UC14<br/>Gerenciar coleções"))
 2. Leitor digita o título; sistema cria a coleção vazia e a abre.
 3. Leitor escolhe **Adicionar texto** (A1) quantas vezes quiser.
 4. Sistema mostra o título no topo e as passagens na ordem em que entraram: referência ("Salmos 34:9–10") e só a primeira linha do primeiro versículo, com "…" quando a passagem tem mais versículos.
-5. Leitor toca numa passagem; sistema abre UC01 no primeiro versículo dela.
+5. Leitor toca numa passagem; sistema abre UC01 na passagem, com a faixa da coleção (A6).
 
 **Fluxos alternativos**
 - **A1 — Adicionar texto pela coleção:** leitor escolhe livro, capítulo, versículo inicial e, se quiser, o final; sistema mostra o texto da passagem na versão ativa e adiciona. O diálogo fica aberto para outra passagem; uma passagem que já está na coleção não é adicionada de novo.
@@ -447,7 +447,6 @@ UC14(("UC14<br/>Gerenciar coleções"))
 - **A3 — Renomear ou excluir** (menu ⋮ na lista ou na coleção): excluir pede confirmação e apaga só a coleção.
 - **A4 — Remover passagem** (menu ⋮ do item): com confirmação.
 - **A5 — Coleção inexistente** (endereço antigo ou excluída): sistema avisa "Coleção não encontrada".
+- **A6 — Percorrer a coleção na leitura (RF10.7):** ao tocar numa passagem da coleção, a leitura abre com a passagem inteira realçada e uma faixa fixa no topo com o título (volta à coleção), a passagem e a posição ("2 de 5"), **Anterior** e **Próximo** na ordem da coleção (desabilitados nas pontas) e ✕ para seguir lendo sem ela. O contexto fica na URL (`?colecao=<id>&p=PSA.34.9-10`): segue pelas setas de capítulo e pelo painel do capítulo; escolher outra referência no seletor sai da coleção. Sem a coleção ou sem a passagem nela, a faixa não aparece.
 
 **Regras:** a passagem fica dentro de um capítulo (um intervalo que passa de capítulo vira duas passagens); passagens diferentes que se cruzam (9 e 9–10) podem estar na mesma coleção; a coleção não depende de versão nem das anotações; a lista de coleções vem da editada por último para a mais antiga; reordenar fica para depois.
-
-**Próxima etapa (RF10.7):** ao abrir uma passagem pela coleção, a leitura mostra a coleção e a posição ("2 de 5") com **Anterior** e **Próximo**.

@@ -392,6 +392,7 @@ classDiagram
         +remover(p, agora) Colecao
         +renomear(titulo, agora) Colecao
         +juntarCom(outra) Colecao
+        +posicaoDe(p) PosicaoNaColecao
     }
 
     Colecao "1" o-- "*" Passagem
@@ -400,6 +401,7 @@ classDiagram
 
 - `Passagem`: um versículo ou um intervalo seguido dentro de um capítulo; chave `PSA.34.9-10` (ou `JHN.1.1`). Independente de versão.
 - `Colecao` é imutável e não conhece favoritos, destaques nem anotações. As passagens ficam na ordem de adição, sem repetir a mesma; título de 1 a 120 caracteres, com os espaços normalizados.
+- `posicaoDe` (RF10.7): índice da passagem e as vizinhas (anterior e próxima), ou `null` se ela não está na coleção.
 - `juntarCom` (backup): mantém a ordem desta, acrescenta no fim as passagens que só a outra tem e fica com o título editado por último.
 
 ## 5. Módulo `planos`

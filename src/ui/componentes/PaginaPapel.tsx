@@ -25,6 +25,8 @@ interface Props {
   selecionado?: number | null;
   /** Toque/clique no número do versículo (abre ou fecha a barra de ações). */
   onAcoesVersiculo?: (versiculo: number) => void;
+  /** RF10.7 — passagem de vários versículos: realça do versículo em foco até este. */
+  ultimoEmFoco?: number | null;
   /** Destaque com a barra de ações aberta, ou `null`. */
   destaqueAtivo?: DestaqueId | null;
   /** Toque/clique num trecho marcado (UC05 A2). */
@@ -54,6 +56,7 @@ export function PaginaPapel({
   marcacoes,
   favoritado = (n) => marcacoes?.favoritado(n) ?? false,
   selecionado = null,
+  ultimoEmFoco = null,
   onAcoesVersiculo,
   destaqueAtivo = null,
   onTocarDestaque,
@@ -138,7 +141,10 @@ export function PaginaPapel({
     const favorito = favoritado(v.numero);
     const aberta = selecionado === v.numero;
     const classes = [
-      v.numero === versiculoEmFoco && 'versiculo-foco',
+      versiculoEmFoco !== null &&
+        v.numero >= versiculoEmFoco &&
+        v.numero <= Math.max(versiculoEmFoco, ultimoEmFoco ?? 0) &&
+        'versiculo-foco',
       aberta && 'versiculo-selecionado',
     ].filter(Boolean);
     return (

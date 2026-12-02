@@ -12,6 +12,7 @@ export {
   ColecaoIdInvalidoError,
   ColecaoInvalidaError,
   TAMANHO_MAXIMO_TITULO_COLECAO,
+  type PosicaoNaColecao,
 } from './Colecao';
 export { Passagem, PassagemInvalidaError } from './Passagem';
 export { CorDestaque, CorDestaqueInvalidaError } from './CorDestaque';

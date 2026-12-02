@@ -45,7 +45,23 @@ test.describe('Coleções (UC14)', () => {
     await expect(itens.nth(0)).toContainText('Salmos 34:9');
     await expect(itens.nth(1)).toContainText('João 1:1–2');
 
+    // RF10.7 — aberta pela coleção: passagem realçada, faixa com Anterior/Próximo.
     await itens.nth(1).click();
-    await expect(page).toHaveURL(/#\/ler\/JHN\/1\/1$/);
+    await expect(page).toHaveURL(/#\/ler\/JHN\/1\/1\?colecao=.+&p=JHN\.1\.1-2$/);
+    const faixa = page.getByRole('navigation', { name: 'Coleção' });
+    await expect(faixa).toContainText('João 1:1–2 · 2 de 2');
+    await expect(page.locator('#v1')).toHaveClass(/versiculo-foco/);
+    await expect(page.locator('#v2')).toHaveClass(/versiculo-foco/);
+    await expect(page.locator('#v3')).not.toHaveClass(/versiculo-foco/);
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(axe.violations).toEqual([]);
+
+    await faixa.getByRole('link', { name: 'Anterior: Salmos 34:9' }).click();
+    await expect(page).toHaveURL(/#\/ler\/PSA\/34\/9\?colecao=/);
+    await expect(faixa).toContainText('Salmos 34:9 · 1 de 2');
+
+    await faixa.getByRole('link', { name: 'Sair da coleção' }).click();
+    await expect(page).toHaveURL(/#\/ler\/PSA\/34\/9$/);
+    await expect(faixa).toBeHidden();
   });
 });
