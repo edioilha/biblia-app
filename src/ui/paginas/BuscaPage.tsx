@@ -19,6 +19,7 @@ import {
 } from '../parametrosBusca';
 import { caminhoEstudos } from '../parametrosEstudos';
 import { caminhoLeitura } from '../rotas';
+import { MensagemErro } from '../componentes/MensagemErro';
 
 /** RF02.6 — espera após a última tecla antes de buscar. */
 const DEBOUNCE_MS = 250;
@@ -242,9 +243,9 @@ export function BuscaPage() {
         </div>
 
         {busca.isError && consulta.pesquisavel && (
-          <p role="alert" className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
+          <MensagemErro pagina className="mt-4">
             Não foi possível buscar. {busca.error instanceof Error ? busca.error.message : ''}
-          </p>
+          </MensagemErro>
         )}
 
         {!estado.q.trim() && <Dicas onExemplo={mudarTermo} />}

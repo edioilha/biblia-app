@@ -6,6 +6,7 @@ import { DialogoConfirmacao } from '../componentes/DialogoConfirmacao';
 import { ImportarVersao } from '../componentes/ImportarVersao';
 import { useInstalacoes, type EstadoInstalacao } from '../contexto/Instalacoes';
 import { useEditarVersoes, useListaVersoes } from '../hooks/useVersoes';
+import { MensagemErro } from '../componentes/MensagemErro';
 
 const classeBotao =
   'focus-visible:outline-primaria rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50 focus-visible:outline-2 disabled:opacity-50';
@@ -82,9 +83,9 @@ export function VersoesPage() {
         </p>
 
         {lista.isError && (
-          <p role="alert" className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
+          <MensagemErro pagina className="mt-4">
             Não foi possível carregar as versões.
-          </p>
+          </MensagemErro>
         )}
         {lista.isPending && <p className="mt-4 text-sm text-stone-600">Carregando…</p>}
 
@@ -254,11 +255,7 @@ function VersaoDisponivel({ versao, estado }: { versao: Versao; estado: EstadoIn
       {estado?.tipo === 'andamento' && (
         <Progresso nome={versao.nome} progresso={estado.progresso} />
       )}
-      {estado?.tipo === 'erro' && (
-        <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-          {estado.mensagem}
-        </p>
-      )}
+      {estado?.tipo === 'erro' && <MensagemErro className="mt-3">{estado.mensagem}</MensagemErro>}
     </li>
   );
 }

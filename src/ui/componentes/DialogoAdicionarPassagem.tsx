@@ -4,6 +4,7 @@ import { Passagem, type Colecao } from '../../dominio/estudo';
 import { useDependencias } from '../contexto/Dependencias';
 import { useEditarColecoes, useTextoCapitulo } from '../hooks/useColecoes';
 import { useDialogoModal } from '../hooks/useDialogoModal';
+import { MensagemErro } from './MensagemErro';
 
 interface Props {
   /** A coleção como está agora (atualiza a cada passagem adicionada). */
@@ -194,11 +195,7 @@ export function DialogoAdicionarPassagem({ colecao, onAviso, onFechar }: Props) 
         <p role="status" className="min-h-5 text-sm text-stone-700">
           {jaTem && !status ? `${nome} já está na coleção.` : status}
         </p>
-        {erro && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-            {erro}
-          </p>
-        )}
+        {erro && <MensagemErro>{erro}</MensagemErro>}
 
         <div className="flex justify-end gap-2">
           <button

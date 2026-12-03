@@ -7,6 +7,7 @@ import {
 import type { ContagemImportacao, ResumoImportacao } from '../../dominio/backup';
 import { useAnalisarBackup, useExportarBackup, useImportarBackup } from '../hooks/useBackup';
 import { useDialogoModal } from '../hooks/useDialogoModal';
+import { MensagemErro } from './MensagemErro';
 
 const botao =
   'focus-visible:outline-primaria flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-sm hover:bg-stone-50 focus-visible:outline-2 disabled:opacity-50';
@@ -203,11 +204,7 @@ function DialogoImportacao({
           </>
         )}
         {estado.fase === 'concluida' && <ListaResumo resumo={estado.resumo} />}
-        {estado.fase === 'erro' && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-            {estado.mensagem}
-          </p>
-        )}
+        {estado.fase === 'erro' && <MensagemErro>{estado.mensagem}</MensagemErro>}
         <div className="mt-2 flex justify-end gap-2">
           <button
             type="button"

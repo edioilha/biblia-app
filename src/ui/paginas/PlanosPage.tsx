@@ -10,6 +10,7 @@ import { MenuAcoes, type AcaoMenu } from '../componentes/MenuAcoes';
 import { useDependencias } from '../contexto/Dependencias';
 import { useEditarPlanos, usePainelPlanos, type AcaoPlano } from '../hooks/usePlanos';
 import { caminhoLeitura } from '../rotas';
+import { MensagemErro } from '../componentes/MensagemErro';
 
 /** Dias em atraso listados por extenso; os demais aparecem só no total. */
 const ATRASADOS_VISIVEIS = 7;
@@ -67,9 +68,9 @@ export function PlanosPage() {
         </p>
 
         {painel.isError && (
-          <p role="alert" className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
+          <MensagemErro pagina className="mt-4">
             Não foi possível carregar os planos.
-          </p>
+          </MensagemErro>
         )}
         {!dados && !painel.isError && <p className="mt-4 text-sm text-stone-600">Carregando…</p>}
 

@@ -4,6 +4,7 @@ import { DataLocal, type PlanoLeitura } from '../../dominio/planos';
 import { useDependencias } from '../contexto/Dependencias';
 import { descreverLeitura } from './leituraDoDia';
 import { useDialogoModal } from '../hooks/useDialogoModal';
+import { MensagemErro } from './MensagemErro';
 
 interface Props {
   plano: PlanoLeitura;
@@ -132,11 +133,7 @@ export function DialogoIniciarPlano({ plano, hoje, ocupado, erro, onIniciar, onF
           </div>
         </fieldset>
 
-        {erro && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-            {erro}
-          </p>
-        )}
+        {erro && <MensagemErro>{erro}</MensagemErro>}
 
         <div className="flex justify-end gap-2">
           <button

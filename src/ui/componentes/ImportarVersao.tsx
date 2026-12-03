@@ -6,6 +6,7 @@ import {
 } from '../../aplicacao/casos-de-uso';
 import { useAnalisarVersaoArquivo, useImportarVersaoArquivo } from '../hooks/useVersoes';
 import { useDialogoModal } from '../hooks/useDialogoModal';
+import { MensagemErro } from './MensagemErro';
 
 const classeBotao =
   'focus-visible:outline-primaria flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm hover:bg-stone-50 focus-visible:outline-2 disabled:opacity-50';
@@ -229,11 +230,7 @@ function DialogoImportarVersao({
               />
             </div>
 
-            {erroEnvio && (
-              <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-                {erroEnvio}
-              </p>
-            )}
+            {erroEnvio && <MensagemErro>{erroEnvio}</MensagemErro>}
 
             <div className="mt-2 flex justify-end gap-2">
               <button
@@ -256,9 +253,7 @@ function DialogoImportarVersao({
           </form>
         ) : (
           <>
-            <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-              {estado.mensagem}
-            </p>
+            <MensagemErro>{estado.mensagem}</MensagemErro>
             <div className="mt-2 flex justify-end">
               <button
                 type="button"
