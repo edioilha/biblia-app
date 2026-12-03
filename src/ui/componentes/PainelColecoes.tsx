@@ -6,6 +6,7 @@ import { caminhoColecao } from '../rotas';
 import { DialogoConfirmacao } from './DialogoConfirmacao';
 import { DialogoTituloColecao } from './DialogoTituloColecao';
 import { MenuAcoes } from './MenuAcoes';
+import { MensagemErro } from './MensagemErro';
 
 type Dialogo =
   | { tipo: 'criar' }
@@ -64,9 +65,9 @@ export function PainelColecoes({ onAviso }: { onAviso: (mensagem: string) => voi
       </div>
 
       {colecoes.isError && (
-        <p role="alert" className="mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-800">
+        <MensagemErro pagina className="mt-4">
           Não foi possível carregar suas coleções.
-        </p>
+        </MensagemErro>
       )}
 
       {lista?.length === 0 && (
