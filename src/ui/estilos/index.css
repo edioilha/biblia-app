@@ -196,15 +196,26 @@ body {
  * BL-01 — largura da página (UC12), só a partir de 768 px: no celular a página já ocupa a
  * tela. Alarga a página e as margens internas juntas, para a linha não passar de ~90
  * caracteres. Fora das camadas do Tailwind, vence `max-w-2xl` e `sm:px-14` do componente.
+ * As mesmas medidas valem para cada folha do livro aberto (BL-04).
  */
+:root {
+  --largura-pagina: 42rem; /* max-w-2xl */
+  --margem-pagina: 3.5rem; /* sm:px-14 */
+  --dobra-livro: 0.75rem;
+}
 @media (width >= 48rem) {
-  :root[data-largura='MEDIA'] .pagina-papel {
-    max-width: 48rem;
-    padding-inline: 4.5rem;
+  :root[data-largura='MEDIA'] {
+    --largura-pagina: 48rem;
+    --margem-pagina: 4.5rem;
   }
+  :root[data-largura='LARGA'] {
+    --largura-pagina: 56rem;
+    --margem-pagina: 5.5rem;
+  }
+  :root[data-largura='MEDIA'] .pagina-papel,
   :root[data-largura='LARGA'] .pagina-papel {
-    max-width: 56rem;
-    padding-inline: 5.5rem;
+    max-width: var(--largura-pagina);
+    padding-inline: var(--margem-pagina);
   }
 }
 
@@ -213,10 +224,20 @@ body {
  * e se desloca na horizontal de par em par (useLivroAberto). O vão entre as colunas é a margem
  * direita da folha esquerda + a dobra + a margem esquerda da direita, para cada coluna cair
  * no miolo da sua folha.
+ * Com espaço, cada folha tem a largura e as margens de uma página única (a escolhida no Aa);
+ * com menos espaço, o livro ocupa o que houver.
  */
 .livro-aberto {
-  --margem-livro: 3rem;
-  --dobra-livro: 0.75rem;
+  --margem-livro: var(--margem-pagina);
+  max-width: calc(2 * var(--largura-pagina) + var(--dobra-livro));
+}
+/* Área da leitura com o livro aberto: o livro + as calhas das setas (px-14) + a margem da
+   tela (px-4); com o painel ao lado, também o painel (20rem) e o vão (1.5rem). */
+.area-livro {
+  max-width: calc(2 * var(--largura-pagina) + var(--dobra-livro) + 9rem);
+}
+.area-livro-painel {
+  max-width: calc(2 * var(--largura-pagina) + var(--dobra-livro) + 9rem + 21.5rem);
 }
 .colunas-livro {
   height: max(20rem, calc(100dvh - 14rem));
