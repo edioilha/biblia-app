@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import type { Livro, Testamento } from '../../dominio/biblia';
+import { useDialogoModal } from '../hooks/useDialogoModal';
 
 const NOME_TESTAMENTO: Record<Testamento, string> = {
   ANTIGO: 'Antigo Testamento',
@@ -66,23 +67,11 @@ function DialogoLivros({
   onAplicar: (codigos: string[]) => void;
   onFechar: () => void;
 }) {
-  const dialogo = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [marcados, setMarcados] = useState(
     () => new Set<string>(selecionados.map((l) => l.codigo.valor)),
   );
-  const fechar = useRef(onFechar);
-  useEffect(() => {
-    fechar.current = onFechar;
-  });
-  useEffect(() => {
-    const el = dialogo.current;
-    if (!el) return;
-    el.showModal();
-    const aoFechar = () => fechar.current();
-    el.addEventListener('close', aoFechar);
-    return () => el.removeEventListener('close', aoFechar);
-  }, []);
+  const dialogo = useDialogoModal(onFechar);
 
   const grupos = (['ANTIGO', 'NOVO'] as const)
     .map((t) => ({ t, livros: disponiveis.filter((l) => l.testamento === t) }))

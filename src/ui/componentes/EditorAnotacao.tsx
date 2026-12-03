@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ModoExibicao, TAMANHO_MAXIMO_ANOTACAO } from '../../dominio/estudo';
+import { useDialogoModal } from '../hooks/useDialogoModal';
 
 interface Props {
   /** Ex.: "Nota em João 3:16". */
@@ -34,28 +35,13 @@ export function EditorAnotacao({
   onExcluir,
   onFechar,
 }: Props) {
-  const dialogo = useRef<HTMLDialogElement>(null);
   const campo = useRef<HTMLTextAreaElement>(null);
   const confirmar = useRef<HTMLButtonElement>(null);
   const id = useId();
   const [conteudo, setConteudo] = useState(inicial?.conteudo ?? '');
   const [exibicao, setExibicao] = useState<ModoExibicao>(inicial?.exibicao ?? ModoExibicao.padrao);
   const [confirmandoExclusao, setConfirmandoExclusao] = useState(false);
-  const fechar = useRef(onFechar);
-  useEffect(() => {
-    fechar.current = onFechar;
-  });
-
-  useEffect(() => {
-    const el = dialogo.current;
-    if (!el) return;
-    el.showModal();
-    // Foco no texto depois de abrir (o autoFocus do React rodaria antes do showModal).
-    campo.current?.focus();
-    const aoFechar = () => fechar.current();
-    el.addEventListener('close', aoFechar);
-    return () => el.removeEventListener('close', aoFechar);
-  }, []);
+  const dialogo = useDialogoModal(onFechar, campo);
 
   useEffect(() => {
     if (confirmandoExclusao) confirmar.current?.focus();

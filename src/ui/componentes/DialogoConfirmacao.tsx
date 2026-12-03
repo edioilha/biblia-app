@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, useRef } from 'react';
+import { useDialogoModal } from '../hooks/useDialogoModal';
 
 interface Props {
   titulo: string;
@@ -27,23 +28,9 @@ export function DialogoConfirmacao({
   onConfirmar,
   onFechar,
 }: Props) {
-  const dialogo = useRef<HTMLDialogElement>(null);
   const cancelar = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const fechar = useRef(onFechar);
-  useEffect(() => {
-    fechar.current = onFechar;
-  });
-
-  useEffect(() => {
-    const el = dialogo.current;
-    if (!el) return;
-    el.showModal();
-    cancelar.current?.focus();
-    const aoFechar = () => fechar.current();
-    el.addEventListener('close', aoFechar);
-    return () => el.removeEventListener('close', aoFechar);
-  }, []);
+  const dialogo = useDialogoModal(onFechar, cancelar);
 
   return (
     <dialog
