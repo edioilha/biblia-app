@@ -24,7 +24,7 @@ async function visivelNoLivro(page: Page, seletor: string) {
   return centro >= area.x && centro <= area.x + area.width;
 }
 
-test.describe('Livro aberto (BL-04)', () => {
+test.describe('Livro aberto (BL-04)', { tag: '@navegadores' }, () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('./#/ler/JHN/3');
