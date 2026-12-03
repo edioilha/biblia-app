@@ -11,7 +11,7 @@ import {
   InscricoesEmMemoria,
   RelogioFixo,
 } from '../../test/fakes';
-import { BackupInvalidoError, ExportarDados, ImportarDados, TAMANHO_MAXIMO_BACKUP } from './backup';
+import { BackupInvalidoError, ExportarDados, ImportarDados, TAMANHO_MAXIMO_BACKUP } from '.';
 
 function aparelho() {
   const repos = {

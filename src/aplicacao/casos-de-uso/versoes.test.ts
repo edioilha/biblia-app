@@ -25,7 +25,7 @@ import {
   VersaoNaoInstaladaError,
   VersaoNaoRemovivelError,
   type ProgressoInstalacao,
-} from './versoes';
+} from '.';
 
 const canon = new Canon();
 const catalogo = new VersoesDisponiveis();

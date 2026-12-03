@@ -43,7 +43,7 @@ Hexagonal, em `src/`:
 
 Cada camada também pode importar a si mesma. **Nenhuma camada importa `container.ts`** (Composition Root): o `main.tsx` importa as dependências dele e as entrega pelo `DependenciasProvider`; a `ui/` as lê com `useDependencias()`. O ESLint (`eslint-plugin-boundaries`) bloqueia importações fora dessa regra.
 
-Convenções (docs/07 §5): TS `strict` com `noUncheckedIndexedAccess` e `exactOptionalPropertyTypes`; sem `any`; sem `!` (non-null assertion), nem em testes; erros de domínio como classes; arquivos de classes, tipos, casos de uso e componentes React em `PascalCase`, os demais em `camelCase` (hooks: `useX.ts`), e os de `tests/e2e/` em `kebab-case`; testes ao lado do arquivo (`X.test.ts`).
+Convenções (docs/07 §5): TS `strict` com `noUncheckedIndexedAccess` e `exactOptionalPropertyTypes`; sem `any`; sem `!` (non-null assertion), nem em testes; erros de domínio como classes; arquivos de classes, tipos, casos de uso e componentes React em `PascalCase`, os demais em `camelCase` (hooks: `useX.ts`), e os de `tests/e2e/` em `kebab-case`; testes ao lado do arquivo (`X.test.ts`); um caso de uso por arquivo, com erros e funções compartilhados num arquivo de apoio em `camelCase` (ex.: `casos-de-uso/versoes.ts`).
 
 Armadilhas de navegador:
 
