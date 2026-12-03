@@ -115,6 +115,9 @@ jobs:
 
       - name: Testes E2E
         run: npm run test:e2e
+        env:
+          # PR: firefox/webkit/mobile só nos testes @navegadores. Push na main: tudo nos 4.
+          E2E_COMPLETO: ${{ github.event_name == 'push' && '1' || '' }}
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
@@ -122,3 +125,15 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+  # Publica só o que passou na qualidade e no E2E: o E2E não trava o merge dos PRs, trava a
+  # publicação. Mesmo commit testado (sem workflow_run nem checkout de outro gatilho).
+  deploy:
+    name: publicar no GitHub Pages
+    needs: [qualidade, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

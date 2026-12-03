@@ -21,7 +21,7 @@ async function coletarViolacoes(page: Page) {
 }
 const violacoes = (page: Page) => page.evaluate(() => window.violacoesCsp);
 
-test.describe('Content-Security-Policy (BL-16)', () => {
+test.describe('Content-Security-Policy (BL-16)', { tag: '@navegadores' }, () => {
   // O SW faria os fetch do biblia.data por fora do page.route no WebKit (ver versoes.spec).
   test.use({ serviceWorkers: 'block' });
 

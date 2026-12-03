@@ -7,6 +7,11 @@ const CI = !!process.env['CI'];
 // localmente no Mac ele é pulado e roda apenas no CI (Linux).
 const incluirFirefox = CI || process.platform !== 'darwin';
 
+// Chromium roda todos os testes. Os outros navegadores rodam só os marcados com
+// @navegadores (layout, seleção de texto, CSS calculado, CSP, diferenças do WebKit), a não
+// ser com E2E_COMPLETO=1, que o CI usa no push na main.
+const soMarcados = process.env['E2E_COMPLETO'] ? {} : { grep: /@navegadores/ };
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -19,9 +24,11 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    ...(incluirFirefox ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }] : []),
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
-    { name: 'mobile', use: { ...devices['iPhone 15'] } },
+    ...(incluirFirefox
+      ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'] }, ...soMarcados }]
+      : []),
+    { name: 'webkit', use: { ...devices['Desktop Safari'] }, ...soMarcados },
+    { name: 'mobile', use: { ...devices['iPhone 15'] }, ...soMarcados },
   ],
   webServer: {
     command: `npm run build && npm run preview -- --port ${PORTA} --strictPort`,

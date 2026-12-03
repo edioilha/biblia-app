@@ -57,59 +57,64 @@ test.describe('Anotações (UC06)', () => {
     await expect(page.getByRole('status')).toHaveText('Nota excluída.');
   });
 
-  test('nota de um destaque fica logo após o trecho marcado', async ({ page }) => {
-    const ponto = await page.evaluate(() => {
-      const el = document.querySelector('[data-texto-versiculo="16"]');
-      const t = el?.firstChild;
-      if (!el || !t) throw new Error('v16');
-      el.scrollIntoView({ block: 'center' });
-      const r = document.createRange();
-      const i = t.textContent?.indexOf('Filho') ?? -1;
-      r.setStart(t, i);
-      r.setEnd(t, i + 5);
-      const { left, top, width, height } = r.getBoundingClientRect();
-      return { x: left + width / 2, y: top + height / 2 };
-    });
-    await page.mouse.dblclick(ponto.x, ponto.y);
-    await page.getByRole('button', { name: 'Marcar em verde' }).click();
-    const marca = textoDo(page, 16).locator('mark');
-    await expect(marca).toHaveText('Filho');
+  test(
+    'nota de um destaque fica logo após o trecho marcado',
+    { tag: '@navegadores' },
+    async ({ page }) => {
+      const ponto = await page.evaluate(() => {
+        const el = document.querySelector('[data-texto-versiculo="16"]');
+        const t = el?.firstChild;
+        if (!el || !t) throw new Error('v16');
+        el.scrollIntoView({ block: 'center' });
+        const r = document.createRange();
+        const i = t.textContent?.indexOf('Filho') ?? -1;
+        r.setStart(t, i);
+        r.setEnd(t, i + 5);
+        const { left, top, width, height } = r.getBoundingClientRect();
+        return { x: left + width / 2, y: top + height / 2 };
+      });
+      await page.mouse.dblclick(ponto.x, ponto.y);
+      await page.getByRole('button', { name: 'Marcar em verde' }).click();
+      const marca = textoDo(page, 16).locator('mark');
+      await expect(marca).toHaveText('Filho');
 
-    await marca.click();
-    await page
-      .getByRole('region', { name: 'Destaque em João 3:16' })
-      .getByRole('button', { name: 'Anotar' })
-      .click();
-    await expect(editor(page)).toHaveAccessibleName('Nota no destaque João 3:16');
-    await editor(page).getByRole('textbox').fill('Gr. *huios*');
-    await editor(page).getByRole('button', { name: 'Salvar' }).click();
+      await marca.click();
+      await page
+        .getByRole('region', { name: 'Destaque em João 3:16' })
+        .getByRole('button', { name: 'Anotar' })
+        .click();
+      await expect(editor(page)).toHaveAccessibleName('Nota no destaque João 3:16');
+      await editor(page).getByRole('textbox').fill('Gr. *huios*');
+      await editor(page).getByRole('button', { name: 'Salvar' }).click();
 
-    const marcador = textoDo(page, 16).getByRole('button', { name: 'Nota 1' });
-    await expect(marcador).toBeVisible();
-    expect(await marcador.evaluate((m) => (m.previousSibling as Element | null)?.textContent)).toBe(
-      'Filho',
-    );
-  });
+      const marcador = textoDo(page, 16).getByRole('button', { name: 'Nota 1' });
+      await expect(marcador).toBeVisible();
+      expect(
+        await marcador.evaluate((m) => (m.previousSibling as Element | null)?.textContent),
+      ).toBe('Filho');
+    },
+  );
 
-  test('funciona só pelo teclado (Ctrl+Enter salva, foco volta ao versículo)', async ({
-    page,
-    browserName,
-  }) => {
-    await numero(page, 3).focus();
-    await page.keyboard.press('Enter');
-    await expect(barraVersiculo(page).getByRole('button', { name: 'Favoritar' })).toBeFocused();
-    // No WebKit (Safari/macOS), Tab só percorre campos; Alt+Tab inclui botões.
-    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
-    await expect(barraVersiculo(page).getByRole('button', { name: 'Anotar' })).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(editor(page).getByRole('textbox')).toBeFocused();
-    await page.keyboard.type('Nascer de novo');
-    await page.keyboard.press('ControlOrMeta+Enter');
+  test(
+    'funciona só pelo teclado (Ctrl+Enter salva, foco volta ao versículo)',
+    { tag: '@navegadores' },
+    async ({ page, browserName }) => {
+      await numero(page, 3).focus();
+      await page.keyboard.press('Enter');
+      await expect(barraVersiculo(page).getByRole('button', { name: 'Favoritar' })).toBeFocused();
+      // No WebKit (Safari/macOS), Tab só percorre campos; Alt+Tab inclui botões.
+      await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
+      await expect(barraVersiculo(page).getByRole('button', { name: 'Anotar' })).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(editor(page).getByRole('textbox')).toBeFocused();
+      await page.keyboard.type('Nascer de novo');
+      await page.keyboard.press('ControlOrMeta+Enter');
 
-    await expect(editor(page)).toBeHidden();
-    await expect(numero(page, 3)).toBeFocused();
-    await expect(rodape(page)).toContainText('Nascer de novo');
-  });
+      await expect(editor(page)).toBeHidden();
+      await expect(numero(page, 3)).toBeFocused();
+      await expect(rodape(page)).toContainText('Nascer de novo');
+    },
+  );
 
   test('não tem violações de acessibilidade com notas e o editor aberto', async ({ page }) => {
     await anotar(page, 3, 'Rodapé com *ênfase*');

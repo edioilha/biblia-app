@@ -24,7 +24,7 @@ async function visivelNoLivro(page: Page, seletor: string) {
   return centro >= area.x && centro <= area.x + area.width;
 }
 
-test.describe('Livro aberto (BL-04)', () => {
+test.describe('Livro aberto (BL-04)', { tag: '@navegadores' }, () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('./#/ler/JHN/3');
@@ -90,6 +90,40 @@ test.describe('Livro aberto (BL-04)', () => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await page.getByRole('button', { name: 'Estudos do capítulo' }).click();
     await expect(livro(page)).toBeVisible();
+  });
+
+  test('com espaço, cada folha tem a largura de uma página única, na largura escolhida', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const largura = (seletor: string) =>
+      page
+        .locator(seletor)
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().width);
+
+    for (const [opcao, valor] of [
+      ['Estreita', 'ESTREITA'],
+      ['Média', 'MEDIA'],
+    ] as const) {
+      await page.getByRole('button', { name: 'Aparência da leitura' }).click();
+      await page.getByRole('group', { name: 'Páginas' }).getByText('Uma', { exact: true }).click();
+      await page
+        .getByRole('group', { name: 'Largura da página' })
+        .getByText(opcao, { exact: true })
+        .click();
+      await page.keyboard.press('Escape');
+      await expect(page.locator('html')).toHaveAttribute('data-largura', valor);
+      const pagina = await largura('article.pagina-papel');
+
+      await escolherDuasPaginas(page);
+      await expect.poll(() => largura('.folha-livro')).toBeCloseTo(pagina, 0);
+      const { largura: total, janela } = await page.evaluate(() => ({
+        largura: document.documentElement.scrollWidth,
+        janela: window.innerWidth,
+      }));
+      expect(total).toBeLessThanOrEqual(janela);
+    }
   });
 
   test('em tela estreita, a leitura continua em uma página', async ({ page }) => {

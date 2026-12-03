@@ -65,6 +65,20 @@ function Leitura({
   const painel = usePainelEstudos(botaoPainel);
   const [refColunas, nav] = useNavegacaoLeitura(ref, exibido, painel);
   const painelAoLado = painel.aberto && nav.lateral;
+  // BL-04 — com o livro aberto, a área cresce até caber as duas folhas inteiras.
+  const larguraArea = nav.duasPaginas
+    ? painelAoLado
+      ? 'area-livro-painel'
+      : 'area-livro'
+    : painelAoLado
+      ? 'max-w-7xl'
+      : 'max-w-5xl';
+  // Setas: no celular, coladas à página; a partir de lg, fixas nas bordas da área.
+  const larguraSetas = nav.duasPaginas
+    ? larguraArea
+    : painelAoLado
+      ? 'max-w-2xl lg:max-w-7xl'
+      : 'max-w-2xl lg:max-w-5xl';
 
   const titulo = ref.doCapitulo().formatar(canon.livro(ref.livro));
   useEffect(() => {
@@ -139,7 +153,7 @@ function Leitura({
       <FaixaPlano leituras={leiturasDoPlano} />
 
       <main
-        className={`relative mx-auto px-2 py-6 sm:px-4 sm:py-10 ${painelAoLado ? 'grid max-w-7xl grid-cols-[minmax(0,1fr)_20rem] items-start gap-6' : 'max-w-5xl'} ${folgaInferior}`}
+        className={`relative mx-auto px-2 py-6 sm:px-4 sm:py-10 ${painelAoLado ? 'grid grid-cols-[minmax(0,1fr)_20rem] items-start gap-6' : ''} ${larguraArea} ${folgaInferior}`}
         onTouchStart={nav.toque.onTouchStart}
         onTouchEnd={nav.toque.onTouchEnd}
         aria-busy={carregando}
@@ -168,7 +182,7 @@ function Leitura({
           {exibido && (
             <nav
               aria-label="Capítulos"
-              className={`mx-auto mt-6 flex max-w-2xl justify-between gap-2 font-sans text-sm lg:pointer-events-none lg:fixed lg:inset-x-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:px-4 ${painelAoLado ? 'lg:max-w-7xl lg:pr-[calc(1rem+20rem+1.5rem)]' : 'lg:max-w-5xl'}`}
+              className={`mx-auto mt-6 flex justify-between gap-2 font-sans text-sm lg:pointer-events-none lg:fixed lg:inset-x-0 lg:top-1/2 lg:mt-0 lg:-translate-y-1/2 lg:px-4 ${painelAoLado ? 'lg:pr-[calc(1rem+20rem+1.5rem)]' : ''} ${larguraSetas}`}
             >
               <BotaoCapitulo
                 destino={nav.voltarPagina ? null : exibido.anterior}
