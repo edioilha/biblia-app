@@ -6,6 +6,7 @@ import {
 } from '../../aplicacao/casos-de-uso';
 import type { ContagemImportacao, ResumoImportacao } from '../../dominio/backup';
 import { useAnalisarBackup, useExportarBackup, useImportarBackup } from '../hooks/useBackup';
+import { useDialogoModal } from '../hooks/useDialogoModal';
 
 const botao =
   'focus-visible:outline-primaria flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-sm hover:bg-stone-50 focus-visible:outline-2 disabled:opacity-50';
@@ -170,22 +171,9 @@ function DialogoImportacao({
   onConfirmar: (conteudo: string) => void;
   onFechar: () => void;
 }) {
-  const dialogo = useRef<HTMLDialogElement>(null);
   const fecharBotao = useRef<HTMLButtonElement>(null);
   const id = useId();
-  const fechar = useRef(onFechar);
-  useEffect(() => {
-    fechar.current = onFechar;
-  });
-
-  useEffect(() => {
-    const el = dialogo.current;
-    if (!el) return;
-    el.showModal();
-    const aoFechar = () => fechar.current();
-    el.addEventListener('close', aoFechar);
-    return () => el.removeEventListener('close', aoFechar);
-  }, []);
+  const dialogo = useDialogoModal(onFechar);
   // Foco no botão de saída a cada etapa (Enter sem querer não importa nada).
   useEffect(() => fecharBotao.current?.focus(), [estado.fase]);
 
