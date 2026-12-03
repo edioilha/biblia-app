@@ -22,12 +22,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-
-      - run: npm ci
+      - uses: ./.github/actions/preparar-node
 
       - name: Dependências sem vulnerabilidade alta ou crítica (BL-16)
         run: npm audit --audit-level=high
@@ -54,24 +49,69 @@ jobs:
           path: coverage/
           retention-days: 14
 
+  # Decide se o E2E precisa rodar: PR que só muda documentação dispensa.
+  # Job pulado conta como aprovado na proteção da main.
+  escopo:
+    name: escopo da mudança
+    runs-on: ubuntu-latest
+    outputs:
+      roda-e2e: ${{ steps.detectar.outputs.roda-e2e }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Detectar se a mudança é só documentação
+        id: detectar
+        env:
+          EVENTO: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Na dúvida, roda: só pula quando o diff deu certo e tem apenas documentação.
+          # Sem pipe para `grep -q`: com pipefail (padrão do Actions), o SIGPIPE pularia o E2E por engano.
+          roda=true
+          if [ "$EVENTO" = "pull_request" ] && arquivos=$(git diff --name-only "$BASE...$HEAD"); then
+            codigo=$(grep -vE '^docs/|\.md$|^LICENSE$' <<<"$arquivos" || true)
+            [ -z "$codigo" ] && roda=false
+          fi
+          if [ "$roda" = false ]; then
+            echo "::notice::PR só de documentação: testes E2E dispensados."
+          fi
+          echo "roda-e2e=$roda" >> "$GITHUB_OUTPUT"
+
   e2e:
     name: testes E2E (Playwright)
     runs-on: ubuntu-latest
-    needs: qualidade
+    needs: [qualidade, escopo]
+    # Se o job escopo falhar, a saída fica vazia e o E2E roda (só pula com 'false' explícito).
+    if: ${{ !cancelled() && needs.qualidade.result == 'success' && needs.escopo.outputs.roda-e2e != 'false' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
+      - uses: ./.github/actions/preparar-node
 
-      - run: npm ci
+      - name: Versão do Playwright
+        id: playwright
+        run: echo "versao=$(npx playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+
+      - name: Cache dos navegadores
+        id: cache-navegadores
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.versao }}
 
       - name: Instalar navegadores
+        if: steps.cache-navegadores.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Instalar só as dependências de sistema (navegadores vieram do cache)
+        if: steps.cache-navegadores.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium firefox webkit
 
       - name: Testes E2E
         run: npm run test:e2e

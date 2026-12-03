@@ -120,6 +120,9 @@ install → audit → format:check → lint → typecheck → test (unit + integ
 - Deploy no GitHub Pages após merge na `main` ([ADR 0008](adr/0008-hospedagem-github-pages.md)).
 - **Segurança (BL-16):** `npm audit --audit-level=high` no CI; **CodeQL** (código e workflows) em todo PR, na `main` e semanalmente; **Dependabot** abre PRs semanais de atualização (npm agrupado em menores/correções; Actions). Vulnerabilidades são relatadas em privado ([SECURITY.md](../SECURITY.md)).
 - **Actions fixadas por SHA** (com a versão em comentário, que o Dependabot atualiza), `permissions` mínimas **por job** (no deploy, só a publicação escreve no Pages) e `actions/checkout` com `persist-credentials: false`.
+- **E2E dispensado em PR só de documentação** (`docs/**`, `*.md`, `LICENSE`): o job `escopo da mudança` decide; o job E2E pulado conta como aprovado na proteção da `main`. No push na `main`, o E2E roda sempre.
+- **Navegadores do Playwright em cache**, por versão do Playwright; com o cache, só as dependências de sistema são instaladas.
+- Preparação comum (setup-node + `npm ci`) na action local `.github/actions/preparar-node`, usada pelo `ci` e pelo `deploy`.
 
 ## 7. Definition of Ready (DoR)
 
