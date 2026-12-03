@@ -67,42 +67,46 @@ test.describe('Busca (UC03)', () => {
     expect(ms).toBeLessThan(500);
   });
 
-  test('só os filtros marcados ficam preenchidos, a cada clique (WebKit)', async ({ page }) => {
-    const filtros = page.locator('label:has(> input + span)');
-    const situacao = () =>
-      filtros.evaluateAll((labels) =>
-        labels.map((l) => {
-          const opcao = l.querySelector('input');
-          const chip = l.querySelector('input + span');
-          return {
-            filtro: l.textContent,
-            marcado: opcao?.checked,
-            preenchido: chip && getComputedStyle(chip).backgroundColor !== 'rgb(255, 255, 255)',
-          };
-        }),
-      );
-    const conferir = () =>
-      expect
-        .poll(async () => (await situacao()).filter((f) => f.marcado !== f.preenchido), {
-          timeout: 2_000,
-        })
-        .toEqual([]);
+  test(
+    'só os filtros marcados ficam preenchidos, a cada clique (WebKit)',
+    { tag: '@navegadores' },
+    async ({ page }) => {
+      const filtros = page.locator('label:has(> input + span)');
+      const situacao = () =>
+        filtros.evaluateAll((labels) =>
+          labels.map((l) => {
+            const opcao = l.querySelector('input');
+            const chip = l.querySelector('input + span');
+            return {
+              filtro: l.textContent,
+              marcado: opcao?.checked,
+              preenchido: chip && getComputedStyle(chip).backgroundColor !== 'rgb(255, 255, 255)',
+            };
+          }),
+        );
+      const conferir = () =>
+        expect
+          .poll(async () => (await situacao()).filter((f) => f.marcado !== f.preenchido), {
+            timeout: 2_000,
+          })
+          .toEqual([]);
 
-    expect((await situacao()).length).toBeGreaterThan(0);
-    await conferir();
-    for (const nome of ['NT', 'AT', 'Toda a Bíblia', 'AT', 'NT']) {
-      const filtro = filtros.filter({ has: page.getByText(nome, { exact: true }) });
-      await filtro.click();
-      await expect(filtro.getByRole('radio')).toBeChecked();
+      expect((await situacao()).length).toBeGreaterThan(0);
       await conferir();
-    }
-    const aproximada = filtros.filter({ hasText: 'Aproximada' });
-    for (const marcada of [true, false, true]) {
-      await aproximada.click();
-      await expect(aproximada.getByRole('checkbox')).toBeChecked({ checked: marcada });
-      await conferir();
-    }
-  });
+      for (const nome of ['NT', 'AT', 'Toda a Bíblia', 'AT', 'NT']) {
+        const filtro = filtros.filter({ has: page.getByText(nome, { exact: true }) });
+        await filtro.click();
+        await expect(filtro.getByRole('radio')).toBeChecked();
+        await conferir();
+      }
+      const aproximada = filtros.filter({ hasText: 'Aproximada' });
+      for (const marcada of [true, false, true]) {
+        await aproximada.click();
+        await expect(aproximada.getByRole('checkbox')).toBeChecked({ checked: marcada });
+        await conferir();
+      }
+    },
+  );
 
   test('não tem violações de acessibilidade com resultados', async ({ page }) => {
     await campo(page).fill('amor de Deus');
