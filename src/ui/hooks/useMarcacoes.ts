@@ -15,3 +15,5 @@ export function useMarcacoes(capitulo: Capitulo | null) {
     enabled: capitulo !== null,
   }).data;
 }
+
+export type MarcacoesDoCapitulo = ReturnType<typeof useMarcacoes>;
