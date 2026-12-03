@@ -125,3 +125,15 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 14
+
+  # Publica só o que passou na qualidade e no E2E: o E2E não trava o merge dos PRs, trava a
+  # publicação. Mesmo commit testado (sem workflow_run nem checkout de outro gatilho).
+  deploy:
+    name: publicar no GitHub Pages
+    needs: [qualidade, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

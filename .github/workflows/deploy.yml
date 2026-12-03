@@ -1,18 +1,14 @@
 name: deploy
 
-# Publica o app no GitHub Pages a cada push na main (ADR 0008).
+# Publica o app no GitHub Pages (ADR 0008). Chamado pelo ci no push na main, só depois da
+# qualidade e do E2E passarem, com o mesmo commit testado; ou à mão (workflow_dispatch).
 on:
-  push:
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 # Mínimo por job (BL-16): só a publicação escreve no Pages.
 permissions:
   contents: read
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
 
 jobs:
   build:
@@ -36,6 +32,9 @@ jobs:
 
   publicar:
     needs: build
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     permissions:
       pages: write
