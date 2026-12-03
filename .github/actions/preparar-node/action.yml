@@ -1,0 +1,14 @@
+name: preparar-node
+description: Instala o Node do .nvmrc (com cache do npm) e as dependências do projeto. Use depois do checkout.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - name: Instalar dependências
+      shell: bash
+      run: npm ci

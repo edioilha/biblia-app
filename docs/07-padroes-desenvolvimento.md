@@ -60,7 +60,7 @@ gitGraph
 | `feat!` / `BREAKING CHANGE:` | MAJOR (**1**.0.0) |
 | `docs`, `style`, `refactor`, `test`, `build`, `ci`, `chore` | sem release |
 
-Escopos sugeridos: `biblia`, `estudo`, `planos`, `busca`, `versoes`, `ui`, `pwa`, `dexie`, `docs`.
+Escopos sugeridos: `biblia`, `estudo`, `planos`, `busca`, `versoes`, `leitura`, `ui`, `pwa`, `dexie`, `docs`. O commitlint valida só o formato; o escopo não é verificado.
 
 Exemplos:
 ```
@@ -112,14 +112,17 @@ Validação automática: **commitlint** + **Husky** (hook `commit-msg`).
 Executado em todo PR e push na `main`:
 
 ```
-install → audit → lint → typecheck → test (unit + integração, com cobertura) → build → e2e (Playwright)
+install → audit → format:check → lint → typecheck → test (unit + integração, com cobertura) → build → e2e (Playwright)
 ```
 
 - PR só pode ser mergeado com CI verde (**branch protection** na `main`).
-- Cobertura mínima do domínio: **80%** (falha abaixo disso).
+- Cobertura mínima de **80%** em `src/dominio/` e `src/aplicacao/` (linhas, funções, branches e statements; falha abaixo disso).
 - Deploy no GitHub Pages após merge na `main` ([ADR 0008](adr/0008-hospedagem-github-pages.md)).
 - **Segurança (BL-16):** `npm audit --audit-level=high` no CI; **CodeQL** (código e workflows) em todo PR, na `main` e semanalmente; **Dependabot** abre PRs semanais de atualização (npm agrupado em menores/correções; Actions). Vulnerabilidades são relatadas em privado ([SECURITY.md](../SECURITY.md)).
 - **Actions fixadas por SHA** (com a versão em comentário, que o Dependabot atualiza), `permissions` mínimas **por job** (no deploy, só a publicação escreve no Pages) e `actions/checkout` com `persist-credentials: false`.
+- **E2E dispensado em PR só de documentação** (`docs/**`, `*.md`, `LICENSE`): o job `escopo da mudança` decide; o job E2E pulado conta como aprovado na proteção da `main`. No push na `main`, o E2E roda sempre.
+- **Navegadores do Playwright em cache**, por versão do Playwright; com o cache, só as dependências de sistema são instaladas.
+- Preparação comum (setup-node + `npm ci`) na action local `.github/actions/preparar-node`, usada pelo `ci` e pelo `deploy`.
 
 ## 7. Definition of Ready (DoR)
 
