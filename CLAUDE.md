@@ -35,7 +35,7 @@ Hexagonal, em `src/`:
 
 | Camada | Pode importar | Contém |
 |---|---|---|
-| `dominio/` | nada | value objects e entidades imutáveis, erros de domínio |
+| `dominio/` | só a si mesma (nem bibliotecas externas) | value objects e entidades imutáveis, erros de domínio |
 | `aplicacao/` | `dominio` | casos de uso (`casos-de-uso/`) e portas (`portas/`) |
 | `infraestrutura/` | `dominio`, `aplicacao` | Dexie, MiniSearch (Web Worker + Comlink), fontes de versões, backup |
 | `ui/` | `dominio`, `aplicacao` | React, rotas, TanStack Query, CSS (`ui/estilos/index.css`) |
@@ -54,7 +54,7 @@ Preferências de leitura (UC12): `dominio/preferencias/ConfiguracaoLeitura.ts`. 
 ## Fluxo de trabalho
 
 - GitHub Flow: branch curta `<tipo>/<descricao-kebab>` a partir da `main`; um PR por fase/item; **squash** para `feat`/`fix`.
-- **Conventional Commits** em português, validados pelo commitlint (escopos: `biblia`, `estudo`, `planos`, `busca`, `versoes`, `ui`, `pwa`, `dexie`, `docs`, `leitura`…).
+- **Conventional Commits** em português; o commitlint valida o formato, não o escopo (escopos sugeridos em docs/07 §2: `biblia`, `estudo`, `planos`, `busca`, `versoes`, `leitura`, `ui`, `pwa`, `dexie`, `docs`…).
 - Use o template de PR (`.github/pull_request_template.md`) e marque o checklist da Definition of Done (docs/07 §8).
 - **Fora do escopo:** antes de incluir qualquer coisa além do que o item previa, principalmente o que se nota no uso, **pergunte**. Se entrar, destaque num alerta `> [!IMPORTANT]` no topo do PR, aplique a label `fora-do-escopo` e abra o resumo no chat com o bloco "⚠️ Mudanças fora do escopo".
 - Ao entregar um item: atualize o status no backlog (docs/08) e os docs afetados (requisitos, UC, docs/06). Quando entregar uma fase, atualize também o roadmap (docs/09) e o progresso no README.
