@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { CodigoLivro } from '../../dominio/biblia';
 import { DataLocal, type PlanoLeitura } from '../../dominio/planos';
 import { useDependencias } from '../contexto/Dependencias';
 import { descreverLeitura } from './leituraDoDia';
+import { useDialogoModal } from '../hooks/useDialogoModal';
 
 interface Props {
   plano: PlanoLeitura;
@@ -22,7 +23,6 @@ type Partida = 'inicio' | 'calendario' | 'livro';
  * enquanto aberto.
  */
 export function DialogoIniciarPlano({ plano, hoje, ocupado, erro, onIniciar, onFechar }: Props) {
-  const dialogo = useRef<HTMLDialogElement>(null);
   const campo = useRef<HTMLInputElement>(null);
   const id = useId();
   const { canon } = useDependencias();
@@ -30,20 +30,7 @@ export function DialogoIniciarPlano({ plano, hoje, ocupado, erro, onIniciar, onF
   const [partida, setPartida] = useState<Partida>('inicio');
   const livros = plano.livros();
   const [livro, setLivro] = useState<CodigoLivro | undefined>(livros[0]);
-  const fechar = useRef(onFechar);
-  useEffect(() => {
-    fechar.current = onFechar;
-  });
-
-  useEffect(() => {
-    const el = dialogo.current;
-    if (!el) return;
-    el.showModal();
-    campo.current?.focus();
-    const aoFechar = () => fechar.current();
-    el.addEventListener('close', aoFechar);
-    return () => el.removeEventListener('close', aoFechar);
-  }, []);
+  const dialogo = useDialogoModal(onFechar, campo);
 
   const data = (() => {
     try {
