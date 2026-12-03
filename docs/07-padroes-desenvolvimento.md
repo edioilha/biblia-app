@@ -117,7 +117,7 @@ install → audit → format:check → lint → typecheck → test (unit + integ
 
 - PR só pode ser mergeado com CI verde (**branch protection** na `main`).
 - Cobertura mínima de **80%** em `src/dominio/` e `src/aplicacao/` (linhas, funções, branches e statements; falha abaixo disso).
-- Deploy no GitHub Pages após merge na `main` ([ADR 0008](adr/0008-hospedagem-github-pages.md)).
+- Deploy no GitHub Pages **pelo próprio CI da `main`**, num job que depende da qualidade e do E2E (`deploy.yml` como workflow reutilizável), com o commit testado ([ADR 0008](adr/0008-hospedagem-github-pages.md)). Obrigatório para o merge é só o job de qualidade; o E2E roda em paralelo e, se falhar na `main`, bloqueia a publicação.
 - **Segurança (BL-16):** `npm audit --audit-level=high` no CI; **CodeQL** (código e workflows) em todo PR, na `main` e semanalmente; **Dependabot** abre PRs semanais de atualização (npm agrupado em menores/correções; Actions). Vulnerabilidades são relatadas em privado ([SECURITY.md](../SECURITY.md)).
 - **Actions fixadas por SHA** (com a versão em comentário, que o Dependabot atualiza), `permissions` mínimas **por job** (no deploy, só a publicação escreve no Pages) e `actions/checkout` com `persist-credentials: false`.
 - **E2E dispensado em PR só de documentação** (`docs/**`, `*.md`, `LICENSE`): o job `escopo da mudança` decide; o job E2E pulado conta como aprovado na proteção da `main`. No push na `main`, o E2E roda sempre.
