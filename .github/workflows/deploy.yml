@@ -1,8 +1,11 @@
 name: deploy
 
-# Publica o app no GitHub Pages a cada push na main (ADR 0008).
+# Publica o app no GitHub Pages depois que o CI da main passa (ADR 0008). O E2E não trava
+# o merge dos PRs; trava a publicação: se ele falhar na main, nada vai para o ar.
 on:
-  push:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 
@@ -16,6 +19,10 @@ concurrency:
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -24,6 +31,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Publica exatamente o commit que o CI aprovou.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - uses: ./.github/actions/preparar-node
       - run: npm run build
