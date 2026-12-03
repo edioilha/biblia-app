@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { TAMANHO_MAXIMO_TITULO_COLECAO, type Colecao, type Passagem } from '../../dominio/estudo';
 import { useColecoes, useEditarColecoes } from '../hooks/useColecoes';
 import { useDialogoModal } from '../hooks/useDialogoModal';
+import { MensagemErro } from './MensagemErro';
 
 interface Props {
   passagem: Passagem;
@@ -150,11 +151,7 @@ export function DialogoColecoes({ passagem, nome, onAviso, onFechar }: Props) {
         <p role="status" className="min-h-5 text-sm text-stone-700">
           {status}
         </p>
-        {erro && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-            {erro}
-          </p>
-        )}
+        {erro && <MensagemErro>{erro}</MensagemErro>}
 
         <div className="flex justify-end">
           <button

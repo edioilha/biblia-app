@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import { useDialogoModal } from '../hooks/useDialogoModal';
+import { MensagemErro } from './MensagemErro';
 
 interface Props {
   titulo: string;
@@ -46,11 +47,7 @@ export function DialogoConfirmacao({
         <p id={`${id}-mensagem`} className="text-sm text-stone-700">
           {mensagem}
         </p>
-        {erro && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-            {erro}
-          </p>
-        )}
+        {erro && <MensagemErro>{erro}</MensagemErro>}
         <div className="mt-2 flex justify-end gap-2">
           <button
             type="button"

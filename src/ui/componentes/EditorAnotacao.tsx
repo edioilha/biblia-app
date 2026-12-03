@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { ModoExibicao, TAMANHO_MAXIMO_ANOTACAO } from '../../dominio/estudo';
 import { useDialogoModal } from '../hooks/useDialogoModal';
+import { MensagemErro } from './MensagemErro';
 
 interface Props {
   /** Ex.: "Nota em João 3:16". */
@@ -111,11 +112,7 @@ export function EditorAnotacao({
           ))}
         </fieldset>
 
-        {erro && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-            {erro}
-          </p>
-        )}
+        {erro && <MensagemErro>{erro}</MensagemErro>}
 
         {confirmandoExclusao ? (
           <div

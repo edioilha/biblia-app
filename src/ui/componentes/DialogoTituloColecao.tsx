@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { TAMANHO_MAXIMO_TITULO_COLECAO } from '../../dominio/estudo';
 import { useDialogoModal } from '../hooks/useDialogoModal';
+import { MensagemErro } from './MensagemErro';
 
 interface Props {
   /** Ex.: "Nova coleção" ou "Renomear coleção". */
@@ -60,11 +61,7 @@ export function DialogoTituloColecao({
             className="focus-visible:outline-primaria rounded-md border border-stone-300 px-3 py-2 text-base font-normal focus-visible:outline-2"
           />
         </label>
-        {erro && (
-          <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">
-            {erro}
-          </p>
-        )}
+        {erro && <MensagemErro>{erro}</MensagemErro>}
         <div className="mt-2 flex justify-end gap-2">
           <button
             type="button"
