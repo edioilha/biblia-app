@@ -103,6 +103,7 @@ Validação automática: **commitlint** + **Husky** (hook `commit-msg`).
 - Identificadores conforme [ADR 0001](adr/0001-idioma-dos-identificadores.md).
 - Arquivos de classes, tipos, casos de uso e componentes React em `PascalCase` (`Referencia.ts`, `Chip.tsx`); os demais em `camelCase` (`parametrosBusca.ts`; hooks: `useBusca.ts`); os de `tests/e2e/` em `kebab-case` (`marca-texto.spec.ts`).
 - Um agregado/entidade por arquivo; testes ao lado: `Referencia.test.ts`.
+- **Um caso de uso por arquivo**, com o nome da classe (`InstalarVersao.ts`). Erros, constantes e funções que vários casos de uso de um assunto compartilham ficam num arquivo de apoio em `camelCase` (`versoes.ts`, `colecoes.ts`, `backup.ts`, `planosSeguidos.ts`). Quem usa importa pelo `index.ts` da pasta.
 - Value objects **imutáveis** (`readonly`, métodos retornam novas instâncias).
 - Erros de domínio como classes (`ReferenciaInvalidaError`), nunca `throw "string"`.
 - Sem `any`; sem `!` (non-null assertion), nem em testes (o ESLint bloqueia).

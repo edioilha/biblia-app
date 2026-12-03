@@ -13,24 +13,23 @@ export { PrepararVersaoPadrao, type ProgressoPreparacao } from './PrepararVersao
 export { VersaoCorrompidaError } from './carregarVersao';
 export {
   ArquivoVersaoInvalidoError,
-  ImportarVersaoArquivo,
-  InstalarVersao,
-  ListarVersoes,
   MENSAGEM_VERSAO_GRANDE,
-  ObterVersaoAtiva,
-  RemoverVersao,
   TAMANHO_MAXIMO_VERSAO,
-  TrocarVersao,
   VersaoForaDoCatalogoError,
   VersaoJaExistenteError,
   VersaoNaoInstaladaError,
   VersaoNaoRemovivelError,
-  type EntradaImportacaoVersao,
-  type EtapaInstalacao,
-  type ItemVersao,
-  type PreviaVersaoArquivo,
-  type ProgressoInstalacao,
 } from './versoes';
+export { ObterVersaoAtiva } from './ObterVersaoAtiva';
+export { ListarVersoes, type ItemVersao } from './ListarVersoes';
+export { InstalarVersao, type EtapaInstalacao, type ProgressoInstalacao } from './InstalarVersao';
+export { TrocarVersao } from './TrocarVersao';
+export { RemoverVersao } from './RemoverVersao';
+export {
+  ImportarVersaoArquivo,
+  type EntradaImportacaoVersao,
+  type PreviaVersaoArquivo,
+} from './ImportarVersaoArquivo';
 export { BuscarTexto } from './BuscarTexto';
 export { PrepararBusca } from './PrepararBusca';
 export { ListarEstudos, type ResultadoEstudos } from './ListarEstudos';
@@ -51,22 +50,16 @@ export {
 export { ReagendarPlano } from './ReagendarPlano';
 export {
   BackupInvalidoError,
-  ExportarDados,
   MENSAGEM_BACKUP_GRANDE,
   TAMANHO_MAXIMO_BACKUP,
-  ImportarDados,
-  type BackupExportado,
-  type PreviaImportacao,
   type Totais,
 } from './backup';
+export { ExportarDados, type BackupExportado } from './ExportarDados';
+export { ImportarDados, type PreviaImportacao } from './ImportarDados';
 export { ConfigurarLeitura } from './ConfigurarLeitura';
-export {
-  AbrirColecao,
-  ColecaoInexistenteError,
-  CriarColecao,
-  EditarColecao,
-  LerCapitulo,
-  ListarColecoes,
-  type ColecaoAberta,
-  type ItemColecao,
-} from './colecoes';
+export { ColecaoInexistenteError } from './colecoes';
+export { ListarColecoes, type ItemColecao } from './ListarColecoes';
+export { AbrirColecao, type ColecaoAberta } from './AbrirColecao';
+export { CriarColecao } from './CriarColecao';
+export { EditarColecao } from './EditarColecao';
+export { LerCapitulo } from './LerCapitulo';

@@ -16,7 +16,7 @@ import {
   EditarColecao,
   LerCapitulo,
   ListarColecoes,
-} from './colecoes';
+} from '.';
 
 describe('Coleções (UC14)', () => {
   let repo: ColecoesEmMemoria;
