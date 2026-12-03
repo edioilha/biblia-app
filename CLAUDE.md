@@ -20,14 +20,15 @@ PWA offline-first para leitura e estudo da Bíblia: SPA cliente pura, sem backen
 npm run dev            # http://localhost:5173/biblia-app/
 npm test               # Vitest (unitários + integração)
 npm run test:coverage  # com cobertura (mínimo 80% em dominio/ e aplicacao/)
-npm run test:e2e       # build + preview + Playwright (chromium, firefox, webkit e mobile = iPhone 15)
+npm run test:e2e       # build + preview + Playwright: chromium tudo; firefox, webkit e mobile (iPhone 15) só @navegadores
+E2E_COMPLETO=1 npm run test:e2e   # todos os testes nos 4 projetos (o CI faz isso no push na main)
 npm run lint           # ESLint, com a regra de dependência entre camadas
 npm run typecheck
 npm run format:check
 npm run build
 ```
 
-O CI roda, nesta ordem: `npm ci → audit → format:check → lint → typecheck → test:coverage → build → e2e` (docs/07 §6). Antes de abrir um PR, rode tudo isso menos o e2e; o e2e, quando a mudança mexe em UI. No Mac, o e2e local **pula o Firefox** (não inicia no macOS 27); ele só roda no CI (Linux).
+O CI roda, nesta ordem: `npm ci → audit → format:check → lint → typecheck → test:coverage → build → e2e` (docs/07 §6). Antes de abrir um PR, rode tudo isso menos o e2e; o e2e, quando a mudança mexe em UI. No Mac, o e2e local **pula o Firefox** (não inicia no macOS 27); ele só roda no CI (Linux). Teste E2E novo que depende do navegador (layout, seleção de texto, CSS calculado, CSP, diferença do WebKit) leva `{ tag: '@navegadores' }`.
 
 ## Arquitetura (ADR 0006 · docs/06)
 

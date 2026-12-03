@@ -16,7 +16,7 @@ async function favoritar(page: Page, versiculo: number) {
   await expect(barraVersiculo(page)).toBeHidden();
 }
 
-test.describe('Estudos do capítulo (BL-04)', () => {
+test.describe('Estudos do capítulo (BL-04)', { tag: '@navegadores' }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('./#/ler/JHN/3');
     await expect(tituloCapitulo(page)).toContainText('João', { timeout: 30_000 });

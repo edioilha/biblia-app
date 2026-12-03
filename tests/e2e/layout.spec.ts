@@ -9,7 +9,7 @@ for (const [nome, rota] of [
   ['Meus Estudos', './#/estudos'],
   ['Versões', './#/versoes'],
 ] as const) {
-  test(`${nome}: sem rolagem horizontal da página`, async ({ page }) => {
+  test(`${nome}: sem rolagem horizontal da página`, { tag: '@navegadores' }, async ({ page }) => {
     await page.goto(rota);
     await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible({
       timeout: 30_000,
@@ -24,7 +24,7 @@ for (const [nome, rota] of [
 }
 
 // BL-10 — as quatro abas de Meus Estudos cabem na linha, sem rolar para o lado.
-test('Meus Estudos: as abas cabem sem rolagem', async ({ page }) => {
+test('Meus Estudos: as abas cabem sem rolagem', { tag: '@navegadores' }, async ({ page }) => {
   await page.goto('./#/estudos');
   const abas = page.getByRole('tablist', { name: 'Meus Estudos' });
   await expect(abas.getByRole('tab')).toHaveCount(4, { timeout: 30_000 });

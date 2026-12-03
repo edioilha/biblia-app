@@ -43,7 +43,7 @@ async function arrastar(page: Page, de: [number, string], ate: [number, string])
   await page.mouse.up();
 }
 
-test.describe('Marca-texto (UC05)', () => {
+test.describe('Marca-texto (UC05)', { tag: '@navegadores' }, () => {
   test.beforeEach(async ({ page }) => {
     await page.goto('./#/ler/JHN/3');
     await expect(tituloCapitulo(page)).toContainText('João', { timeout: 30_000 });
