@@ -27,9 +27,9 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 | BL-12 | Monitorar acessos ao site publicado | RNF05, ADR 0008 | descartado |
 | BL-13 | Plano de leitura personalizado | RF06.6, UC07 | ideia |
 | BL-14 | Trocar de versão pela tela de leitura | RF07.4, UC10 | ideia |
-| BL-15 | Importar tradução de um arquivo do usuário | RF07, ADR 0007 | ideia |
+| BL-15 | Importar tradução de um arquivo do usuário | RF07, ADR 0007 | feito |
 | BL-16 | Verificação de segurança em camadas | RNF, docs/07 §6 | feito |
-| BL-17 | Migrar para TypeScript 7 e ESLint 10 | docs/07 (ferramentas) | em análise |
+| BL-17 | Migrar para TypeScript 7 e ESLint 10 | docs/07 (ferramentas) | em análise (ESLint 10 feito; TypeScript 7 pendente) |
 | BL-18 | Coleções de passagens por tema | RF10, UC14 | feito |
 
 ## Itens
@@ -140,6 +140,7 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
 - **Ideia:** o leitor carrega um arquivo (ou pasta/ZIP) no formato canônico do `biblia.data` com uma tradução que ele tenha direito de usar; o app valida e importa como as versões instaláveis.
 - **A decidir:** nova ADR sobre licença e responsabilidade (o app não distribui o texto, só lê o arquivo do leitor); formato aceito (66 JSON, ZIP ou arquivo único); validação e mensagens de erro de arquivos de terceiros; se a tradução importada entra no backup.
 - **Candidato para:** depois da v1.0.
+- **Entregue (2026-12-01):** importação de um arquivo JSON único, com os 66 livros e até 20 MB, pela tela **Versões** (#37); suporte local à ARA, com o script `dados:ara` (#38). O texto fica só no aparelho, sem entrar no repositório (ADR 0007).
 
 ### BL-16 — Verificação de segurança em camadas
 
@@ -174,7 +175,7 @@ Lista de ideias e melhorias **ainda não planejadas** em nenhuma fase. Um item s
   1. **ESLint 10 (migrado em 2026-11-30, #35):** `eslint` 10.16 e `@eslint/js` 10.0.1, com um `overrides` para a peer do `eslint-plugin-jsx-a11y` 6.10.2, que só declara suporte até o ESLint 9. **Remover o `overrides`** quando sair uma versão compatível do plugin. `eslint.config.js` e o código não precisaram mudar.
      - **Regras:** nenhuma saiu; entraram `no-unassigned-vars`, `no-useless-assignment` e `preserve-caught-error`; mudaram as opções de `no-constant-binary-expression` e `no-shadow-restricted-names`.
      - **Conferência:** código com erros propositais confirmou que `jsx-a11y` (10 regras), `react-hooks`, `react-refresh`, `boundaries` e `typescript-eslint` continuam detectando problemas.
-     - **Dependabot (a confirmar):** o GitHub não permitiu reabrir #20 e #22. A [documentação](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/managing-pull-requests-for-dependency-updates) indica que o `ignore` também deixa de valer quando a atualização sugerida é feita manualmente, como no #35, mas isso ainda não foi confirmado. No próximo PR do Dependabot, comentar `@dependabot show eslint ignore conditions` e, em outro comentário, `@dependabot show @eslint/js ignore conditions`. Até lá, acompanhar as versões 10.x com `npm outdated`.
+     - **Dependabot (conferido em 2026-12-31):** o `ignore` de `eslint` e `@eslint/js` 10.x **continua ativo** depois do #35, como mostra o log de um job de segurança do Dependabot. Para removê-lo, comentar `@dependabot unignore eslint` e `@dependabot unignore @eslint/js` num PR agrupado do Dependabot (não testado); até lá, acompanhar as versões 10.x com `npm outdated`.
   2. **TypeScript 7:** esperar o `typescript-eslint` aceitar TS 7 (acompanhar a issue de suporte no repositório deles). Aí atualizar os dois juntos; o código não precisa de mudança.
   3. Em cada passo: `npm ci`, `lint`, `typecheck`, `test:coverage`, `build` e e2e no CI.
 
